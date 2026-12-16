@@ -9,8 +9,9 @@ answers:
   - как пользователь указывает породу собаки и что получает, если порода не распознана
   - что бот отвечает, если сервис фото недоступен
   - по каким критериям приёмки проверяется доработка «фото собаки»
-related: [03-joke.md, 02-weather.md]
-last_reviewed: 2026-12-13
+related: [docs/specs/03-joke.md, docs/specs/02-weather.md]
+source_files: [supabase/src/presentation/telegram-webhook-router.ts, supabase/src/application/get-dog-use-case.ts, supabase/src/adapters/dog-api-client.ts, supabase/src/presentation/get-dog-presenter.ts, supabase/src/presentation/dog-breeds.ts, supabase/src/adapters/telegram-api-client.ts, supabase/src/config.ts]
+last_reviewed: 2026-12-17
 ---
 # ТЗ: Telegram-бот - фото собаки
  

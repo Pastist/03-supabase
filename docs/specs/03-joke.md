@@ -11,9 +11,9 @@ answers:
   - что бот отвечает, если категория не найдена или сервис шуток недоступен
   - по каким критериям приёмки проверяется доработка «шутки»
   - что с переводом шуток на русский: текущее поведение и планы
-related: [02-weather.md, 04-dog.md]
-source_files: [02-01/src/application/message-router.mjs, 02-01/src/application/get-joke-use-case.mjs, 02-01/src/adapters/joke-api-client.mjs, 02-01/src/adapters/deepseek-api-client.mjs, 02-01/src/presentation/get-joke-presenter.mjs, 02-01/src/config.mjs]
-last_reviewed: 2026-12-14
+related: [docs/specs/02-weather.md, docs/specs/04-dog.md]
+source_files: [supabase/src/presentation/telegram-webhook-router.ts, supabase/src/application/get-joke-use-case.ts, supabase/src/adapters/joke-api-client.ts, supabase/src/adapters/deepseek-api-client.ts, supabase/src/presentation/get-joke-presenter.ts, supabase/src/config.ts]
+last_reviewed: 2026-12-17
 ---
 # Спецификация: Telegram-бот - шутки
 

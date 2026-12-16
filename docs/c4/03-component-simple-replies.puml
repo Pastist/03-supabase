@@ -5,12 +5,12 @@ title Component Diagram — Сценарии «Приветствие» и «О�
 
 System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
 
-Container_Boundary(bot, "Процесс бота (Node.js ESM)") {
-    Component(messageRouter, "messageRouter", "Use case", "FR-1: /start → приветствие, прочее → ответ по умолчанию")
+Container_Boundary(bot, "Общий код бота (Deno, supabase/src)") {
+    Component(messageRouter, "routeMessage", "telegram-webhook-router.ts", "FR-1: /start → приветствие, прочее → ответ по умолчанию")
     Component(startUseCase, "startGreetingUseCase", "Use case", "FR-2: приветствие с именем из профиля")
-    Component(startPresenter, "startGreetingPresenter", "Объект JavaScript", "Текст приветствия и примеры команд")
+    Component(startPresenter, "startGreetingPresenter", "telegram-command-menu.ts", "Текст приветствия и примеры команд")
     Component(unrecognizedUseCase, "unrecognizedMessageUseCase", "Use case", "FR-4: подсказка доступных команд")
-    Component(unrecognizedPresenter, "unrecognizedMessagePresenter", "Объект JavaScript", "Обязательная фраза и список команд")
+    Component(unrecognizedPresenter, "unrecognizedMessagePresenter", "TypeScript-модуль", "Обязательная фраза и список команд")
     Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")
 }
 
@@ -32,7 +32,8 @@ note right of unrecognizedPresenter
 end note
 
 note right of messageRouter
-  Вызывается из telegramWebhookRouter (03-component.puml).
+  Вызывается из edge function telegram-webhook (03-component.puml).
+  startGreetingPresenter и меню команд — в presentation/telegram-command-menu.ts.
 end note
 
 SHOW_LEGEND()

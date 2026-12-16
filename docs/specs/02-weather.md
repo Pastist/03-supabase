@@ -10,9 +10,9 @@ answers:
   - что бот отвечает, если город не указан, не найден или сервис погоды недоступен
   - как подключается WeatherAPI.com и какие данные нужны для запроса
   - по каким критериям приёмки проверяется доработка «погода»
-related: [02-01/docs/specs/01-currency-exchange.md, 02-01/docs/use-cases/user/uc-get-weather.puml, 02-01/docs/c4/03-component.puml]
-source_files: [02-01/src/adapters/weather-api-client.mjs, 02-01/src/application/get-weather-use-case.mjs, 02-01/src/presentation/get-weather-presenter.mjs, 02-01/src/config.mjs, 02-01/docs/specs/01-currency-exchange.md, 02-01/docs/use-cases/user/uc-get-weather.puml]
-last_reviewed: 2026-12-13
+related: [docs/specs/01-currency-exchange.md, docs/use-cases/user/uc-get-weather.puml, docs/c4/03-component.puml]
+source_files: [supabase/src/adapters/weather-api-client.ts, supabase/src/application/get-weather-use-case.ts, supabase/src/presentation/get-weather-presenter.ts, supabase/src/config.ts, docs/specs/01-currency-exchange.md, docs/use-cases/user/uc-get-weather.puml]
+last_reviewed: 2026-12-17
 ---
 # ТЗ: Telegram-бот — погода в городе
  
@@ -147,7 +147,7 @@ last_reviewed: 2026-12-13
 ## 7. Нефункциональные требования
  
 - **NFR-1. Обратная совместимость.** Поведение `/convert` и всех ответов, кроме изменённых в FR-3 и FR-4, остаётся прежним.
-- **NFR-2. Безопасность.** `WEATHER_API_KEY`, токен бота и секрет вебхука хранятся вне репозитория. Секрет вебхука можно не задавать: приложение выводит его из токена бота.
+- **NFR-2. Безопасность.** `WEATHER_API_KEY`, токен бота и секрет вебхука хранятся вне репозитория — в Supabase secrets (локально в `supabase/functions/.env`). Секрет вебхука обязателен: он передаётся Telegram в `setWebhook` и проверяется функцией `telegram-webhook`.
 - **NFR-3. Надёжность.** Ошибка сервиса погоды не влияет на работу остальных команд и не роняет бота.
 - **NFR-4. Время ответа.** Ответ на `/weather` — не дольше нескольких секунд при доступном сервисе погоды.
 - **NFR-5. Расширяемость.** Добавление команды не требует изменения сценариев `/convert` и не трогает интеграцию с сервисом курсов.
@@ -165,12 +165,13 @@ last_reviewed: 2026-12-13
 | AC-7 | Пользователь отправляет `/start` | Приветствие с примерами `/convert` и `/weather` |
 | AC-8 | Пользователь отправляет `привет` | «Рад буду помочь, выбери команду:» и список команд `/convert` и `/weather` |
 | AC-9 | Пользователь отправляет `/convert 10 usd eur` | Пересчёт работает, как до доработки |
-| AC-10 | Настроено окружение для погоды | `WEATHER_API_KEY` задаётся через локальный env-файл или Render; если ключ отсутствует, `/weather` сообщает о недоступности сервиса. Секреты не хранятся в репозитории |
+| AC-10 | Настроено окружение для погоды | `WEATHER_API_KEY` задаётся через локальный `supabase/functions/.env` или Supabase secrets; без обязательных переменных (`TELEGRAM_TOKEN`, `WEBHOOK_SECRET`, `WEATHER_API_KEY`, `PUBLIC_URL`) функция не стартует — `config.ts` перечисляет отсутствующие. Секреты не хранятся в репозитории |
 
 ## История изменений
 
 | Дата | Изменение |
 |---|---|
-| 2026-12-04 | Источник погоды заменён: **WeatherAPI.com → open-meteo.com** (без API-ключа; геокодинг + прогноз; маппинг WMO-кода в русское описание). Обновлены Summary, §3, FR-2, §6, NFR-2, AC-6, AC-10. Источник курсов в этом ТЗ приведён к ЦБ РФ (синхронно с ТЗ «Конвертация валют»). Use-case диаграмма: `02-01/docs/use-cases/user/uc-get-weather.puml`. |
-| 2026-12-08 | Ссылки в шапке (`related`, `source_files`) и в истории изменений приведены к реальным путям репозитория; путь к use-case диаграмме исправлен на `02-01/docs/use-cases/user/uc-get-weather.puml`. Добавлено FR-1.1 о наследовании правила игнорирования обновлений без нового сообщения. FR-4 заменён ссылкой на ТЗ «Конвертация валют». AC-10 фиксирует отсутствие ключа погоды и единственный файл секретов `02-01/token.mjs`. В сценарий `uc-get-weather` добавлены ветка «Сервис погоды недоступен» и пояснение про город из нескольких слов. |
+| 2026-12-04 | Источник погоды заменён: **WeatherAPI.com → open-meteo.com** (без API-ключа; геокодинг + прогноз; маппинг WMO-кода в русское описание). Обновлены Summary, §3, FR-2, §6, NFR-2, AC-6, AC-10. Источник курсов в этом ТЗ приведён к ЦБ РФ (синхронно с ТЗ «Конвертация валют»). Use-case диаграмма: `docs/use-cases/user/uc-get-weather.puml`. |
+| 2026-12-08 | Ссылки в шапке (`related`, `source_files`) и в истории изменений приведены к реальным путям репозитория; путь к use-case диаграмме исправлен на `docs/use-cases/user/uc-get-weather.puml`. Добавлено FR-1.1 о наследовании правила игнорирования обновлений без нового сообщения. FR-4 заменён ссылкой на ТЗ «Конвертация валют». AC-10 фиксирует отсутствие ключа погоды и хранение секретов вне репозитория. В сценарий `uc-get-weather` добавлены ветка «Сервис погоды недоступен» и пояснение про город из нескольких слов. |
 | 2026-12-13 | Поставщик погоды переключён обратно на WeatherAPI.com: один запрос `current.json`, обязательный `WEATHER_API_KEY`, параметры и поля ответа приведены к реализации. |
+| 2026-12-17 | Документация актуализирована под Supabase Edge Functions (Deno): ссылки в шапке и истории приведены к путям репозитория 03-supabase; NFR-2 и AC-10 описывают Supabase secrets и локальный `supabase/functions/.env`, обязательные переменные проверяет `config.ts`. |

@@ -13,9 +13,8 @@ System_Ext(dogApi, "Dog CEO", "Фото собак: dog.ceo/api")
 System_Ext(deepseekApi, "DeepSeek API", "Перевод шуток: api.deepseek.com")
 
 Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram-клиент")
-Rel(telegram, bot, "Доставляет обновления в production", "HTTPS/JSON webhook")
-Rel(bot, telegram, "Запрашивает обновления в локальной разработке", "HTTPS/JSON long polling")
-Rel(bot, telegram, "Отправляет ответы", "HTTPS/JSON: sendMessage")
+Rel(telegram, bot, "Доставляет обновления", "HTTPS/JSON webhook: POST /functions/v1/telegram-webhook")
+Rel(bot, telegram, "Отправляет ответы", "HTTPS/JSON: sendMessage, sendPhoto")
 Rel(bot, cbr, "Запрашивает официальные курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
 Rel(bot, weatherApi, "Запрашивает текущую погоду по городу", "HTTPS/JSON: GET /v1/current.json")
 Rel(bot, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
@@ -31,7 +30,9 @@ note right of bot
   * /dog [порода] — фото собаки
   * любой другой запрос — подсказка доступных команд
   Эхо-ответ с задержкой 5 секунд удалён (FR-1.5).
-  Команды маршрутизирует messageRouter (FR-1).
+  Бот работает как Supabase Edge Functions (Deno):
+  telegram-webhook принимает обновления, set-webhook регистрирует webhook и меню.
+  Команды маршрутизирует routeMessage (presentation/telegram-webhook-router, FR-1).
   Сценарии: uc-start-greeting, uc-convert-currency,
   uc-get-weather, uc-get-joke, uc-get-dog,
   uc-unrecognized-message.

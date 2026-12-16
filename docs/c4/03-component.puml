@@ -1,7 +1,7 @@
 @startuml 03-component
 !include <C4/C4_Component>
 
-title Component Diagram — Процесс Telegram Bot (обзор)
+title Component Diagram — Функции Telegram Bot (обзор)
 
 System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
 System_Ext(cbr, "Сервис курсов ЦБ РФ", "cbr.ru/scripts/XML_daily.asp")
@@ -10,43 +10,42 @@ System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev")
 System_Ext(dogApi, "Dog CEO", "dog.ceo/api")
 System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
 
-Container_Boundary(bot, "Процесс бота (Node.js ESM)") {
-    Component(entry, "index.mjs", "Точка входа production", "Запускает HTTP-сервер и регистрирует webhook")
-    Component(polling, "polling.mjs", "Точка входа local", "Удаляет webhook, регистрирует меню и получает обновления через long polling")
+Container_Boundary(functions, "supabase/functions — точки входа (Deno, withSupabase)") {
+    Component(webhookFn, "telegram-webhook", "Edge Function", "POST /functions/v1/telegram-webhook: проверка метода и секрета, update → routeMessage (FR-1.4); всегда отвечает 200")
+    Component(setWebhookFn, "set-webhook", "Edge Function", "setWebhook() на <PUBLIC_URL>/functions/v1/telegram-webhook и setMyCommands() с меню команд")
+}
 
+Container_Boundary(bot, "supabase/src — общий код (Deno)") {
     Boundary(presentation, "presentation/") {
-        Component(httpApp, "HttpApp", "Hono", "GET /health; подключает webhook-роутер по /telegram; JSON 404 на неизвестные пути")
-        Component(webhookRouter, "telegramWebhookRouter", "Hono router", "POST /telegram/webhook: проверка секрета, передача update в messageRouter")
-        Component(presenters, "presenter'ы сценариев", "Объект JavaScript", "Тексты ответов из простых данных, без I/O")
-        Component(commandMenu, "telegramCommandMenu", "Объект JavaScript", "Команды и подписи для меню/автодополнения")
+        Component(webhookRouter, "routeMessage", "telegram-webhook-router.ts", "FR-1: разбор команды и аргументов, передача в use case")
+        Component(presenters, "presenter'ы сценариев", "TypeScript-модули", "Тексты ответов из простых данных, без I/O")
+        Component(commandMenu, "telegramCommandMenu", "telegram-command-menu.ts", "Команды и подписи для меню/автодополнения; startGreetingPresenter")
     }
 
     Boundary(application, "application/") {
-        Component(messageRouter, "messageRouter", "Use case", "FR-1: маршрутизация по команде, игнор update без message (FR-1.4)")
-        Component(useCases, "use case'ы сценариев", "Объект JavaScript", "Приветствие, конвертация, погода, шутка, фото собаки, ответ по умолчанию")
+        Component(useCases, "use case'ы сценариев", "TypeScript-модули", "Приветствие, конвертация, погода, шутка, фото собаки, ответ по умолчанию")
     }
 
     Boundary(adapters, "adapters/") {
-        Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage, sendPhoto, setWebhook, setMyCommands, getUpdates, deleteWebhook")
+        Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage, sendPhoto, setWebhook, setMyCommands; getUpdates не задействован")
         Component(weatherApiClient, "weatherApiClient", "fetch, JSON", "Получает текущую погоду через WeatherAPI.com")
         Component(cbrClient, "cbrApiClient", "fetch, разбор XML", "XML_daily.asp: курсы, номинал, дата; кросс-курс через RUB")
         Component(jokeClient, "jokeApiClient", "fetch, JSON", "Случайная шутка из JokeAPI в safe-mode")
         Component(dogClient, "dogApiClient", "fetch, JSON", "Случайное фото собаки или фото породы из Dog CEO")
         Component(translateClient, "deepseekApiClient", "fetch, JSON", "Переводит шутку на русский через DeepSeek")
     }
+
+    Component(config, "config", "config.ts", "TELEGRAM_TOKEN, WEBHOOK_SECRET, WEATHER_API_KEY, PUBLIC_URL; DEEPSEEK_API_KEY — опционально")
 }
 
-Rel(entry, httpApp, "Запускает HTTP-сервер")
-Rel(entry, apiClient, "setWebhook(), setMyCommands()")
-Rel(entry, commandMenu, "Использует список команд")
-Rel(polling, apiClient, "deleteWebhook(), getUpdates(), setMyCommands()")
-Rel(polling, commandMenu, "Использует список команд")
-Rel(polling, messageRouter, "execute(update)")
-Rel(httpApp, webhookRouter, "Маршрутизирует /telegram/*")
-Rel(webhookRouter, messageRouter, "execute(update)")
-Rel(messageRouter, useCases, "команда → сценарий")
+Rel(webhookFn, webhookRouter, "routeMessage(update.message)")
+Rel(webhookFn, config, "webhookSecret")
+Rel(setWebhookFn, apiClient, "setWebhook(), setMyCommands()")
+Rel(setWebhookFn, commandMenu, "Использует список команд")
+Rel(setWebhookFn, config, "publicUrl, webhookSecret")
+Rel(webhookRouter, useCases, "команда → сценарий")
 Rel(useCases, presenters, "текст ответа")
-Rel(useCases, apiClient, "sendMessage()")
+Rel(useCases, apiClient, "sendMessage(), sendPhoto()")
 Rel(useCases, translateClient, "translate(text), optional")
 Rel(apiClient, telegram, "HTTPS/JSON")
 Rel(cbrClient, cbr, "GET /scripts/XML_daily.asp", "HTTPS, XML")
@@ -55,7 +54,7 @@ Rel(jokeClient, jokeApi, "GET /joke/{категория}?safe-mode", "HTTPS/JSON
 Rel(dogClient, dogApi, "GET /breeds/image/random", "HTTPS/JSON")
 Rel(translateClient, deepseekApi, "POST /chat/completions", "HTTPS/JSON")
 
-note right of messageRouter
+note right of webhookRouter
   FR-1. Маршрутизация по команде
   /start → startGreetingUseCase
   /convert → convertCurrencyUseCase
@@ -70,7 +69,7 @@ note right of bot
   Детали сценариев — в 03-component-*.puml:
   convert-currency, get-weather, get-joke,
   get-dog, simple-replies.
-  Здесь только скелет: маршрутизация и общие адаптеры.
+  Здесь только скелет: точки входа и общий код.
 end note
 
 SHOW_LEGEND()

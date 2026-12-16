@@ -1,7 +1,7 @@
 @startuml 04-deployment
 !include <C4/C4_Deployment>
 
-title Deployment Diagram — Production — Render.com
+title Deployment Diagram — Production — Supabase Edge Functions
 
 Person(user, "Пользователь Telegram", "Пользуется Telegram-клиентом")
 
@@ -12,29 +12,33 @@ System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev")
 System_Ext(dogApi, "Dog CEO", "dog.ceo/api")
 System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
 
-Deployment_Node(render, "Render.com", "Cloud PaaS") {
-    Deployment_Node(service, "botles2", "Render Web Service, Node.js 24", "rootDir: 02-01") {
-        Container(bot, "Telegram Bot", "Node.js ESM, Hono", "Принимает webhook, выполняет сценарии и отправляет ответы")
+Deployment_Node(supabaseCloud, "Supabase Cloud", "Проект Supabase") {
+    Deployment_Node(edgeRuntime, "Edge Functions", "Supabase Edge Runtime, Deno 2", "supabase/functions") {
+        Container(webhookFn, "telegram-webhook", "Deno, withSupabase", "POST /functions/v1/telegram-webhook: принимает webhook, выполняет сценарии и отправляет ответы")
+        Container(setWebhookFn, "set-webhook", "Deno, withSupabase", "Регистрирует webhook и меню команд; вызывается после деплоя")
     }
 }
 
 Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram-клиент")
-Rel(telegram, bot, "POST /telegram/webhook", "HTTPS/JSON + секретный токен")
-Rel(bot, telegram, "Отправляет ответы и фото", "HTTPS/JSON: sendMessage, sendPhoto")
-Rel(bot, cbr, "Запрашивает курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
-Rel(bot, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json")
-Rel(bot, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/<категория>?safe-mode")
-Rel(bot, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
-Rel(bot, deepseekApi, "Переводит шутку на русский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
+Rel(telegram, webhookFn, "POST /functions/v1/telegram-webhook", "HTTPS/JSON + секретный токен")
+Rel(webhookFn, telegram, "Отправляет ответы и фото", "HTTPS/JSON: sendMessage, sendPhoto")
+Rel(setWebhookFn, telegram, "setWebhook(), setMyCommands()", "HTTPS/JSON")
+Rel(webhookFn, cbr, "Запрашивает курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
+Rel(webhookFn, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json")
+Rel(webhookFn, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/<категория>?safe-mode")
+Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
+Rel(webhookFn, deepseekApi, "Переводит шутку на русский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
 
-note right of service
-  Render собирает и запускает production-сервис
-  из каталога 02-01.
+note right of edgeRuntime
+  Деплой: supabase functions deploy telegram-webhook set-webhook.
+  В config.toml у обеих функций verify_jwt = false.
+  Секреты: supabase secrets set --env-file supabase/functions/.env.
+  PUBLIC_URL = https://<project-ref>.supabase.co;
+  адрес webhook = <PUBLIC_URL>/functions/v1/telegram-webhook.
+  После деплоя set-webhook вызывается один раз
+  (повторный вызов безопасен).
   В production обновления Telegram доставляются
-  через webhook; локальный polling здесь не используется.
-  Конфигурация и секреты: Secret File /etc/secrets/.env
-  и переменные окружения Render; публичный адрес —
-  RENDER_EXTERNAL_URL.
+  через webhook; long polling не используется.
 end note
 
 SHOW_LEGEND()
