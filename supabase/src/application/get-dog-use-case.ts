@@ -18,7 +18,8 @@ export const getDogUseCase = {
 
     try {
       photo = await dogApiClient.getRandomDogPhoto(breedPath);
-      caption = getDogPresenter.dogPhoto(photo.breed);
+      // FR-2.2: the caption names the requested breed; Dog CEO may answer with a sub-breed image
+      caption = getDogPresenter.dogPhoto(breedPath ?? photo.breed);
     } catch (error) {
       if ((error as CodedError).code !== "BREED_NOT_FOUND") {
         console.error("getDogUseCase: photo request failed:", (error as Error).message);
