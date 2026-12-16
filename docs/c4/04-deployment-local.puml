@@ -37,8 +37,7 @@ note right of localStack
   TELEGRAM_TOKEN, WEBHOOK_SECRET, WEATHER_API_KEY, PUBLIC_URL, DEEPSEEK_API_KEY.
   PUBLIC_URL = публичный адрес туннеля; после запуска один раз вызывается
   set-webhook: POST <PUBLIC_URL>/functions/v1/set-webhook.
-  Long polling не используется: обновления приходят только через webhook,
-  getUpdates в telegramApiClient не задействован.
+  Long polling не используется: обновления приходят только через webhook.
 end note
 
 SHOW_LEGEND()

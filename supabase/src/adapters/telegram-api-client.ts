@@ -29,12 +29,6 @@ interface TelegramApiResponse {
 export const telegramApiClient = {
     baseUrl: `https://api.telegram.org/bot${config.telegramToken}`,
 
-    async getUpdates(offset: number): Promise<TelegramUpdate[]> {
-        const response = await fetch(`${this.baseUrl}/getUpdates?offset=${offset}`);
-        const data = await response.json();
-        return data.result;
-    },
-
     async sendMessage(chatId: number | string, text: string): Promise<void> {
         await fetch(`${this.baseUrl}/sendMessage`, {
             method: "POST",

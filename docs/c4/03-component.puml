@@ -27,7 +27,7 @@ Container_Boundary(bot, "supabase/src — общий код (Deno)") {
     }
 
     Boundary(adapters, "adapters/") {
-        Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage, sendPhoto, setWebhook, setMyCommands; getUpdates не задействован")
+        Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage, sendPhoto, setWebhook, setMyCommands")
         Component(weatherApiClient, "weatherApiClient", "fetch, JSON", "Получает текущую погоду через WeatherAPI.com")
         Component(cbrClient, "cbrApiClient", "fetch, разбор XML", "XML_daily.asp: курсы, номинал, дата; кросс-курс через RUB")
         Component(jokeClient, "jokeApiClient", "fetch, JSON", "Случайная шутка из JokeAPI в safe-mode")
