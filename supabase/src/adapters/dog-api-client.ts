@@ -69,7 +69,8 @@ export const dogApiClient = {
     }
 
     return {
-      bytes: Buffer.from(await response.arrayBuffer()),
+      // Uint8Array instead of Node's Buffer: the hosted Supabase Edge Runtime has no Buffer global.
+      bytes: new Uint8Array(await response.arrayBuffer()),
       contentType: response.headers.get("content-type") || "image/jpeg",
     };
   },
