@@ -1,0 +1,29 @@
+@startuml UC_GetWeather
+title Сценарий — Получение погоды в городе
+
+actor "Пользователь" as user
+participant "Система" as system
+
+== Запрос погоды ==
+
+user -> system : Отправляет /weather <город>
+activate system
+
+alt Город указан и найден
+    system --> user : "🌤 Минск, Belarus (2026-11-11 14:30)\nПасмурно, 3°C (ощущается как -0.4°C)\nВетер 14.4 км/ч, влажность 81%"
+else Город не указан
+    system --> user : "🤔 Не указан город.\nФормат: /weather <город>\nНапример: /weather Минск"
+else Город не найден
+    system --> user : "❌ Не нашёл город «Nowhereville».\nФормат: /weather <город>\nНапример: /weather Минск"
+else Сервис погоды недоступен или вернул ошибку
+    system --> user : "⚠️ Сервис погоды сейчас недоступен, попробуй позже."
+end
+
+deactivate system
+
+note right of system
+    Город — весь текст после команды, может быть из нескольких слов:
+    /weather New York (FR-2.1)
+end note
+
+@enduml

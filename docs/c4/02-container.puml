@@ -1,0 +1,37 @@
+@startuml 02-container
+!include <C4/C4_Container>
+
+title Container Diagram — Telegram Bot: Production на Render.com
+
+Person(user, "Пользователь Telegram", "Пишет боту команды в чате")
+
+System_Ext(telegram, "Платформа Telegram", "Telegram-клиент и Bot API (api.telegram.org)")
+System_Ext(cbr, "Сервис курсов ЦБ РФ", "Официальные курсы валют: cbr.ru/scripts/XML_daily.asp")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода: api.weatherapi.com")
+System_Ext(jokeApi, "JokeAPI", "Шутки: v2.jokeapi.dev")
+System_Ext(dogApi, "Dog CEO", "Фото собак: dog.ceo/api")
+System_Ext(deepseekApi, "DeepSeek API", "Перевод шуток: api.deepseek.com")
+
+System_Boundary(bot, "Telegram Bot — Production") {
+    Container(app, "Веб-приложение бота", "Node.js ESM, Hono", "Работает как Render Web Service; принимает webhook, маршрутизирует команды, отправляет ответы, шутит и присылает фото собак")
+}
+
+Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram-клиент")
+Rel(telegram, app, "POST /telegram/webhook", "HTTPS/JSON + X-Telegram-Bot-Api-Secret-Token")
+Rel(app, telegram, "Ответы пользователю", "HTTPS/JSON: sendMessage, sendPhoto")
+Rel(app, cbr, "Запрашивает курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
+Rel(app, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json")
+Rel(app, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
+Rel(app, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
+Rel(app, deepseekApi, "Опционально переводит шутку на русский, если задан ключ", "HTTPS/JSON: POST /chat/completions")
+
+note right of app
+  Production размещён на Render.com.
+  Telegram доставляет обновления через webhook
+  с проверкой секретного токена (NFR-2).
+  Маршрутизация команд — в messageRouter (FR-1);
+  тексты ответов формируют presenter'ы сценариев.
+end note
+
+SHOW_LEGEND()
+@enduml

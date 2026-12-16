@@ -1,0 +1,48 @@
+@startuml 03-component-get-joke
+!include <C4/C4_Component>
+
+title Component Diagram — Сценарий «Шутка» (/joke)
+
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
+System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev")
+System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
+
+Container_Boundary(bot, "Процесс бота (Node.js ESM)") {
+    Component(messageRouter, "messageRouter", "Use case", "FR-1: диспетчеризация команды и аргументов")
+    Component(jokeUseCase, "getJokeUseCase", "Use case", "FR-2: выбор темы и ответа")
+    Component(jokePresenter, "getJokePresenter", "Объект JavaScript", "FR-2: текст шутки и подсказки")
+    Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")
+    Component(jokeClient, "jokeApiClient", "fetch, JSON", "getJoke(category) → текст шутки")
+    Component(translateClient, "deepseekApiClient", "fetch, JSON", "translate(text) → перевод на русский")
+}
+
+Rel(messageRouter, jokeUseCase, "«/joke» { category }")
+Rel(jokeUseCase, jokeClient, "getJoke(category)")
+Rel(jokeClient, jokeApi, "GET /joke/{категория}?safe-mode", "HTTPS/JSON")
+Rel(jokeUseCase, translateClient, "translate(text), optional")
+Rel(translateClient, deepseekApi, "POST /chat/completions", "HTTPS/JSON")
+Rel(jokeUseCase, jokePresenter, "joke / noJokes / invalidRequest / jokesUnavailable")
+Rel(jokeUseCase, apiClient, "sendMessage(text)")
+Rel(apiClient, telegram, "HTTPS/JSON")
+
+note right of jokeUseCase
+  Ошибки (FR-2)
+  больше двух слов → «Не понял запрос» + подсказка
+  нет шуток в теме → «Не нашёл шуток в категории «X»» + подсказка
+  сбой JokeAPI → «Сервис шуток сейчас недоступен»
+  сбой перевода → шутка без перевода, без ошибки
+end note
+
+note right of jokePresenter
+  Шутка приходит на английском.
+  Одна часть — текст; две части — завязка,
+  пустая строка, развязка.
+  Перевод на русский — DeepSeek (deepseek-flash), ниже оригинала.
+end note
+
+note right of messageRouter
+  Вызывается из telegramWebhookRouter (03-component.puml).
+end note
+
+SHOW_LEGEND()
+@enduml

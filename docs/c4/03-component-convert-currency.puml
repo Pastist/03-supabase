@@ -1,0 +1,43 @@
+@startuml 03-component-convert-currency
+!include <C4/C4_Component>
+
+title Component Diagram — Сценарий «Конвертация валют» (/convert)
+
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
+System_Ext(cbr, "Сервис курсов ЦБ РФ", "cbr.ru/scripts/XML_daily.asp")
+
+Container_Boundary(bot, "Процесс бота (Node.js ESM)") {
+    Component(messageRouter, "messageRouter", "Use case", "FR-1: диспетчеризация команды и аргументов")
+    Component(convertUseCase, "convertCurrencyUseCase", "Use case", "FR-3: валидация входа и выбор ответа")
+    Component(convertPresenter, "convertCurrencyPresenter", "Объект JavaScript", "FR-3.1: тексты и форматирование чисел")
+    Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")
+    Component(cbrClient, "cbrApiClient", "fetch, разбор XML", "getRate(from, to) → { date, rate }")
+}
+
+Rel(messageRouter, convertUseCase, "«/convert» { amount, from, to }")
+Rel(convertUseCase, cbrClient, "getRate(from, to)")
+Rel(cbrClient, cbr, "GET /scripts/XML_daily.asp", "HTTPS, XML")
+Rel(convertUseCase, convertPresenter, "converted / unknownCurrency / ratesUnavailable / invalidRequest")
+Rel(convertUseCase, apiClient, "sendMessage(text)")
+Rel(apiClient, telegram, "HTTPS/JSON")
+
+note right of convertUseCase
+  **Ошибки (FR-3)**
+  неверный формат → «Не понял запрос» + подсказка
+  UNKNOWN_CURRENCY → «Не знаю такую валюту (X)»
+  сбой ЦБ РФ → «Сервис курсов сейчас недоступен»
+  одинаковые валюты → курс 1 (FR-3.3)
+end note
+
+note right of convertPresenter
+  Только строки из простых данных, без I/O.
+  Сумма и результат — до 4 знаков,
+  курс — до 5; тысячи через запятую.
+end note
+
+note right of messageRouter
+  Вызывается из telegramWebhookRouter (03-component.puml).
+end note
+
+SHOW_LEGEND()
+@enduml

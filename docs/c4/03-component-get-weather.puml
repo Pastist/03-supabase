@@ -1,0 +1,42 @@
+@startuml 03-component-get-weather
+!include <C4/C4_Component>
+
+title Component Diagram — Сценарий «Погода в городе» (/weather)
+
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода: api.weatherapi.com")
+
+Container_Boundary(bot, "Процесс бота (Node.js ESM)") {
+    Component(messageRouter, "messageRouter", "Use case", "FR-1: диспетчеризация команды и аргументов")
+    Component(weatherUseCase, "getWeatherUseCase", "Use case", "FR-2: выбор ответа по результату сервиса")
+    Component(weatherPresenter, "getWeatherPresenter", "Объект JavaScript", "FR-2: текст погоды и подсказки")
+    Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")
+    Component(weatherApiClient, "weatherApiClient", "fetch, JSON", "getCurrentWeather(city) → текущая погода")
+}
+
+Rel(messageRouter, weatherUseCase, "«/weather» { city }")
+Rel(weatherUseCase, weatherApiClient, "getCurrentWeather(city)")
+Rel(weatherApiClient, weatherApi, "GET /v1/current.json?q=<город>&lang=ru", "HTTPS/JSON")
+Rel(weatherUseCase, weatherPresenter, "weather / cityMissing / cityNotFound / weatherUnavailable")
+Rel(weatherUseCase, apiClient, "sendMessage(text)")
+Rel(apiClient, telegram, "HTTPS/JSON")
+
+note right of weatherUseCase
+  **Ошибки (FR-2)**
+  город не указан → «Не указан город» + подсказка
+  CITY_NOT_FOUND → «Не нашёл город «X»»
+  сбой WeatherAPI.com → «Сервис погоды сейчас недоступен»
+end note
+
+note right of weatherApiClient
+  Один запрос current.json получает локацию
+  и текущие погодные данные.
+  Описание погоды запрашивается на русском.
+end note
+
+note right of messageRouter
+  Вызывается из telegramWebhookRouter (03-component.puml).
+end note
+
+SHOW_LEGEND()
+@enduml

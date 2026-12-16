@@ -1,0 +1,43 @@
+@startuml 03-component-get-dog
+!include <C4/C4_Component>
+
+title Component Diagram — Сценарий «Фото собаки» (/dog)
+
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
+System_Ext(dogApi, "Dog CEO", "dog.ceo/api")
+
+Container_Boundary(bot, "Процесс бота (Node.js ESM)") {
+    Component(messageRouter, "messageRouter", "Use case", "FR-1: диспетчеризация команды и аргументов")
+    Component(dogUseCase, "getDogUseCase", "Use case", "FR-2: порода и выбор фото")
+    Component(dogPresenter, "getDogPresenter", "Объект JavaScript", "FR-2: словарь пород (breedPath) и подпись с породой")
+    Component(apiClient, "telegramApiClient", "fetch, JSON", "sendPhoto")
+    Component(dogClient, "dogApiClient", "fetch, JSON", "getRandomDogPhoto(breedPath) → { imageUrl, breed }, downloadPhoto")
+}
+
+Rel(messageRouter, dogUseCase, "«/dog» { breed }")
+Rel(dogUseCase, dogPresenter, "breedPath(text) → путь породы")
+Rel(dogUseCase, dogClient, "getRandomDogPhoto(breedPath) / downloadPhoto")
+Rel(dogClient, dogApi, "GET /breeds/image/random | /breed/{breed}/images/random", "HTTPS/JSON")
+Rel(dogUseCase, dogPresenter, "dogPhoto / dogUnavailable / sendPhotoFailed")
+Rel(dogUseCase, apiClient, "sendPhoto(image, caption)")
+Rel(apiClient, telegram, "HTTPS/JSON")
+
+note right of dogUseCase
+  Ошибки (FR-2)
+  порода не распознана → случайное фото, без ошибки
+  сбой Dog CEO → «Сервис с фото собак сейчас недоступен»
+  Telegram не принял картинку → «Не получилось отправить фото»
+end note
+
+note right of dogPresenter
+  Подпись: название породы — по-русски из словаря бота,
+  для остальных пород — код сервиса.
+  Голое слово без команды (корги) сюда не попадает (FR-2.6).
+end note
+
+note right of messageRouter
+  Вызывается из telegramWebhookRouter (03-component.puml).
+end note
+
+SHOW_LEGEND()
+@enduml

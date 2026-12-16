@@ -1,0 +1,41 @@
+@startuml 01-context
+!include <C4/C4_Context>
+
+title System Context — Telegram Bot: валюты, погода, шутки и фото собак
+
+Person(user, "Пользователь Telegram", "Пишет боту команды и получает ответы в чате")
+System(bot, "Telegram Bot", "Приветствует по /start, конвертирует валюты по /convert, показывает погоду по /weather, шутит по /joke, присылает фото собак по /dog и подсказывает команды на любой другой запрос")
+System_Ext(telegram, "Платформа Telegram", "Telegram-клиент и Bot API (api.telegram.org)")
+System_Ext(cbr, "Сервис курсов ЦБ РФ", "Официальные курсы валют: cbr.ru/scripts/XML_daily.asp")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода: api.weatherapi.com")
+System_Ext(jokeApi, "JokeAPI", "Шутки: v2.jokeapi.dev")
+System_Ext(dogApi, "Dog CEO", "Фото собак: dog.ceo/api")
+System_Ext(deepseekApi, "DeepSeek API", "Перевод шуток: api.deepseek.com")
+
+Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram-клиент")
+Rel(telegram, bot, "Доставляет обновления в production", "HTTPS/JSON webhook")
+Rel(bot, telegram, "Запрашивает обновления в локальной разработке", "HTTPS/JSON long polling")
+Rel(bot, telegram, "Отправляет ответы", "HTTPS/JSON: sendMessage")
+Rel(bot, cbr, "Запрашивает официальные курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
+Rel(bot, weatherApi, "Запрашивает текущую погоду по городу", "HTTPS/JSON: GET /v1/current.json")
+Rel(bot, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
+Rel(bot, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
+Rel(bot, deepseekApi, "Опционально переводит шутку на русский, если задан ключ", "HTTPS/JSON: POST /chat/completions")
+
+note right of bot
+  Пользовательские сценарии
+  * /start — приветствие с именем и примерами команд
+  * /convert <сумма> <из валюты> <в валюту> — пересчёт по курсу ЦБ РФ
+  * /weather <город> — текущая погода в городе
+  * /joke [категория] — шутка из JokeAPI и перевод на русский
+  * /dog [порода] — фото собаки
+  * любой другой запрос — подсказка доступных команд
+  Эхо-ответ с задержкой 5 секунд удалён (FR-1.5).
+  Команды маршрутизирует messageRouter (FR-1).
+  Сценарии: uc-start-greeting, uc-convert-currency,
+  uc-get-weather, uc-get-joke, uc-get-dog,
+  uc-unrecognized-message.
+end note
+
+SHOW_LEGEND()
+@enduml

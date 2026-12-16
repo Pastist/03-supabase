@@ -1,0 +1,39 @@
+@startuml 03-component-simple-replies
+!include <C4/C4_Component>
+
+title Component Diagram — Сценарии «Приветствие» и «Ответ по умолчанию»
+
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
+
+Container_Boundary(bot, "Процесс бота (Node.js ESM)") {
+    Component(messageRouter, "messageRouter", "Use case", "FR-1: /start → приветствие, прочее → ответ по умолчанию")
+    Component(startUseCase, "startGreetingUseCase", "Use case", "FR-2: приветствие с именем из профиля")
+    Component(startPresenter, "startGreetingPresenter", "Объект JavaScript", "Текст приветствия и примеры команд")
+    Component(unrecognizedUseCase, "unrecognizedMessageUseCase", "Use case", "FR-4: подсказка доступных команд")
+    Component(unrecognizedPresenter, "unrecognizedMessagePresenter", "Объект JavaScript", "Обязательная фраза и список команд")
+    Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")
+}
+
+Rel(messageRouter, startUseCase, "«/start» { firstName }")
+Rel(messageRouter, unrecognizedUseCase, "любой другой ввод { }")
+Rel(startUseCase, startPresenter, "greeting(firstName)")
+Rel(unrecognizedUseCase, unrecognizedPresenter, "hint()")
+Rel(startUseCase, apiClient, "sendMessage(text)")
+Rel(unrecognizedUseCase, apiClient, "sendMessage(text)")
+Rel(apiClient, telegram, "HTTPS/JSON")
+
+note right of startPresenter
+  Имя отсутствует → «👋 Привет!» без имени (FR-2.1).
+end note
+
+note right of unrecognizedPresenter
+  Список содержит /convert, /weather, /joke и /dog;
+  /start в подсказку не входит (FR-4).
+end note
+
+note right of messageRouter
+  Вызывается из telegramWebhookRouter (03-component.puml).
+end note
+
+SHOW_LEGEND()
+@enduml

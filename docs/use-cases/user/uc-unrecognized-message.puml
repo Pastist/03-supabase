@@ -1,0 +1,14 @@
+@startuml UC_UnrecognizedMessage
+title Сценарий — Неизвестное сообщение и подсказка команд
+
+actor "Пользователь" as user
+participant "Система" as system
+
+== Запрос к боту ==
+
+user -> system : Отправляет обычный текст, неизвестную команду или сообщение без текста
+activate system
+system --> user : "Рад буду помочь, выбери команду:\n/convert <сумма> <из валюты> <в валюту> — конвертация, например /convert 100 USD EUR\n/weather <город> — погода сейчас, например /weather Минск"
+deactivate system
+
+@enduml

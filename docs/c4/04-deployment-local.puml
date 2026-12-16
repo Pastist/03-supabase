@@ -1,0 +1,38 @@
+@startuml 04-deployment-local
+!include <C4/C4_Deployment>
+
+title Deployment Diagram — Локальная разработка
+
+Person(user, "Пользователь Telegram", "Пользуется Telegram-клиентом")
+
+System_Ext(telegram, "Платформа Telegram", "Telegram Bot API (api.telegram.org)")
+System_Ext(cbr, "Сервис курсов ЦБ РФ", "cbr.ru/scripts/XML_daily.asp")
+System_Ext(weatherApi, "WeatherAPI.com", "api.weatherapi.com")
+System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev")
+System_Ext(dogApi, "Dog CEO", "dog.ceo/api")
+System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
+
+Deployment_Node(workstation, "Рабочая станция разработчика", "Windows") {
+    Deployment_Node(node, "Процесс polling", "Node.js ESM", "pnpm polling") {
+        Container(bot, "Telegram Bot (dev)", "Node.js ESM", "Получает обновления через long polling, выполняет сценарии и отправляет ответы")
+    }
+}
+
+Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram-клиент")
+Rel(bot, telegram, "Запрашивает обновления", "HTTPS/JSON: getUpdates, long polling")
+Rel(bot, telegram, "Отправляет ответы и фото", "HTTPS/JSON: sendMessage, sendPhoto")
+Rel(bot, cbr, "Запрашивает курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
+Rel(bot, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json")
+Rel(bot, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/<категория>?safe-mode")
+Rel(bot, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
+Rel(bot, deepseekApi, "Переводит шутку на русский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
+
+note right of node
+  Запуск: pnpm polling.
+  Dev-режим работает напрямую через Bot API:
+  HTTP-сервер и HTTPS-туннель не требуются.
+  Настройки и секреты — в локальном .env (не коммитится).
+end note
+
+SHOW_LEGEND()
+@enduml
