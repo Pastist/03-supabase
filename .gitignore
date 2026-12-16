@@ -1,0 +1,14 @@
+# Local secrets (tokens, API keys)
+.env
+supabase/.env
+supabase/functions/.env
+supabase/functions/*/.env
+
+# Supabase CLI local state
+supabase/.temp/
+
+# Dependencies
+node_modules/
+
+# IDE
+.idea/
