@@ -390,17 +390,7 @@ authorization_url_path = "/oauth/consent"
 # Allow dynamic client registration
 allow_dynamic_registration = false
 
-# hello-world сам обрабатывает авторизацию (auth: "none" в withSupabase),
-# поэтому проверка JWT на шлюзе отключена.
 [functions.hello-world]
-verify_jwt = false
-
-[functions.ping-pong]
-enabled = true
-verify_jwt = false
-entrypoint = "./functions/ping-pong/index.ts"
-
-[functions.ping-pong2]
 verify_jwt = false
 
 [functions.telegram-webhook]
