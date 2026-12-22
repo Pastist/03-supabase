@@ -11,8 +11,8 @@ answers:
   - откуда бот берёт курс валют и что делать, если сервис курсов недоступен
   - по каким критериям приёмки проверяется доработка «конвертация валют»
 related: [docs/specs/02-weather.md, docs/use-cases/user/uc-convert-currency.puml, docs/c4/03-component.puml]
-source_files: [supabase/functions/telegram-webhook/index.ts, supabase/src/presentation/telegram-webhook-router.ts, supabase/src/adapters/telegram-api-client.ts, supabase/src/application/convert-currency-use-case.ts, supabase/src/adapters/cbr-api-client.ts, supabase/src/config.ts]
-last_reviewed: 2026-12-17
+source_files: [supabase/functions/telegram-webhook/index.ts, supabase/src/presentation/message-router.ts, supabase/src/adapters/telegram-api-client.ts, supabase/src/application/convert-currency-use-case.ts, supabase/src/adapters/cbr-api-client.ts, supabase/src/config.ts]
+last_reviewed: 2026-12-23
 ---
 # ТЗ: Telegram-бот — команды и конвертация валют
  
@@ -87,6 +87,8 @@ last_reviewed: 2026-12-17
 ```
  
 - **FR-2.1.** Если имя в профиле отсутствует, приветствие отправляется без имени: `👋 Привет! …`.
+
+Актуальный текст приветствия после доработок «шутки» и «фото собаки» — в [03-joke.md](03-joke.md) FR-3 и [04-dog.md](04-dog.md) FR-3.
  
 ### FR-3. Конвертация валют (`/convert`)
  
@@ -133,6 +135,8 @@ last_reviewed: 2026-12-17
 /convert <сумма> <из валюты> <в валюту> — конвертация, например /convert 100 USD EUR
 /weather <город> — погода сейчас, например /weather Минск
 ```
+
+Актуальный список команд после доработок «шутки» и «фото собаки» — в [03-joke.md](03-joke.md) FR-4 и [04-dog.md](04-dog.md) FR-4.
 
 **Ошибочное решение в исходной редакции:** команда `/start — приветствие` была включена в этот список. Это неуместная подсказка для ответа по умолчанию: повторный запуск приветствия не помогает пользователю продолжить действие. Строка сохранена здесь только для фиксации ошибки и не является требованием к ответу бота.
  

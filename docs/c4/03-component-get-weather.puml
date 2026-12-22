@@ -7,7 +7,7 @@ System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
 System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода: api.weatherapi.com")
 
 Container_Boundary(bot, "Общий код бота (Deno, supabase/src)") {
-    Component(messageRouter, "routeMessage", "telegram-webhook-router.ts", "FR-1: диспетчеризация команды и аргументов")
+    Component(messageRouter, "messageRouter", "message-router.ts", "FR-1: диспетчеризация команды и аргументов")
     Component(weatherUseCase, "getWeatherUseCase", "Use case", "FR-2: выбор ответа по результату сервиса")
     Component(weatherPresenter, "getWeatherPresenter", "TypeScript-модуль", "FR-2: текст погоды и подсказки")
     Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")

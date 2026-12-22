@@ -17,8 +17,8 @@ Rel(telegram, bot, "Доставляет обновления", "HTTPS/JSON webh
 Rel(bot, telegram, "Отправляет ответы", "HTTPS/JSON: sendMessage, sendPhoto")
 Rel(bot, cbr, "Запрашивает официальные курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
 Rel(bot, weatherApi, "Запрашивает текущую погоду по городу", "HTTPS/JSON: GET /v1/current.json")
-Rel(bot, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
-Rel(bot, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
+Rel(bot, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode (&contains=<слово>)")
+Rel(bot, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random | /breed/{breed}/images/random")
 Rel(bot, deepseekApi, "Опционально переводит шутку на русский, если задан ключ", "HTTPS/JSON: POST /chat/completions")
 
 note right of bot
@@ -32,7 +32,7 @@ note right of bot
   Эхо-ответ с задержкой 5 секунд удалён (FR-1.5).
   Бот работает как Supabase Edge Functions (Deno):
   telegram-webhook принимает обновления, set-webhook регистрирует webhook и меню.
-  Команды маршрутизирует routeMessage (presentation/telegram-webhook-router, FR-1).
+  Команды маршрутизирует messageRouter (presentation/message-router.ts, FR-1).
   Сценарии: uc-start-greeting, uc-convert-currency,
   uc-get-weather, uc-get-joke, uc-get-dog,
   uc-unrecognized-message.

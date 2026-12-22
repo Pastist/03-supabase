@@ -24,8 +24,8 @@ Rel(webhookFn, telegram, "Ответы пользователю", "HTTPS/JSON: s
 Rel(setWebhookFn, telegram, "setWebhook(), setMyCommands()", "HTTPS/JSON")
 Rel(webhookFn, cbr, "Запрашивает курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
 Rel(webhookFn, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json")
-Rel(webhookFn, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
-Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
+Rel(webhookFn, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode (&contains=<слово>)")
+Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random | /breed/{breed}/images/random")
 Rel(webhookFn, deepseekApi, "Опционально переводит шутку на русский, если задан ключ", "HTTPS/JSON: POST /chat/completions")
 Rel(webhookFn, lib, "Сценарии, presenter'ы, адаптеры", "импорт модулей")
 Rel(setWebhookFn, lib, "telegramApiClient, telegramCommandMenu, config", "импорт модулей")
@@ -33,8 +33,8 @@ Rel(setWebhookFn, lib, "telegramApiClient, telegramCommandMenu, config", "имп
 note right of webhookFn
   Telegram доставляет обновления через webhook
   с проверкой секретного токена (NFR-2).
-  Маршрутизация команд — routeMessage
-  (presentation/telegram-webhook-router.ts, FR-1);
+  Маршрутизация команд — messageRouter
+  (presentation/message-router.ts, FR-1);
   тексты ответов формируют presenter'ы сценариев.
 end note
 

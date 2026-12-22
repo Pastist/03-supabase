@@ -8,7 +8,7 @@ System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev")
 System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
 
 Container_Boundary(bot, "Общий код бота (Deno, supabase/src)") {
-    Component(messageRouter, "routeMessage", "telegram-webhook-router.ts", "FR-1: диспетчеризация команды и аргументов")
+    Component(messageRouter, "messageRouter", "message-router.ts", "FR-1: диспетчеризация команды и аргументов")
     Component(jokeUseCase, "getJokeUseCase", "Use case", "FR-2: выбор темы и ответа; кэш переводов (до 200 записей)")
     Component(jokePresenter, "getJokePresenter", "TypeScript-модуль", "FR-2: текст шутки и подсказки")
     Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")

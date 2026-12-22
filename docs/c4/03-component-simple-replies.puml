@@ -6,7 +6,7 @@ title Component Diagram — Сценарии «Приветствие» и «О�
 System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
 
 Container_Boundary(bot, "Общий код бота (Deno, supabase/src)") {
-    Component(messageRouter, "routeMessage", "telegram-webhook-router.ts", "FR-1: /start → приветствие, прочее → ответ по умолчанию")
+    Component(messageRouter, "messageRouter", "message-router.ts", "FR-1: /start → приветствие, прочее → ответ по умолчанию")
     Component(startUseCase, "startGreetingUseCase", "Use case", "FR-2: приветствие с именем из профиля")
     Component(startPresenter, "startGreetingPresenter", "telegram-command-menu.ts", "Текст приветствия и примеры команд")
     Component(unrecognizedUseCase, "unrecognizedMessageUseCase", "Use case", "FR-4: подсказка доступных команд")

@@ -11,13 +11,13 @@ System_Ext(dogApi, "Dog CEO", "dog.ceo/api")
 System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
 
 Container_Boundary(functions, "supabase/functions — точки входа (Deno, withSupabase)") {
-    Component(webhookFn, "telegram-webhook", "Edge Function", "POST /functions/v1/telegram-webhook: проверка метода и секрета, update → routeMessage (FR-1.4); всегда отвечает 200")
+    Component(webhookFn, "telegram-webhook", "Edge Function", "POST /functions/v1/telegram-webhook: проверка метода и секрета, update → messageRouter.execute (FR-1.4); всегда отвечает 200")
     Component(setWebhookFn, "set-webhook", "Edge Function", "setWebhook() на <PUBLIC_URL>/functions/v1/telegram-webhook и setMyCommands() с меню команд")
 }
 
 Container_Boundary(bot, "supabase/src — общий код (Deno)") {
     Boundary(presentation, "presentation/") {
-        Component(webhookRouter, "routeMessage", "telegram-webhook-router.ts", "FR-1: разбор команды и аргументов, передача в use case")
+        Component(messageRouter, "messageRouter", "message-router.ts", "FR-1: разбор команды и аргументов, передача в use case")
         Component(presenters, "presenter'ы сценариев", "TypeScript-модули", "Тексты ответов из простых данных, без I/O")
         Component(commandMenu, "telegramCommandMenu", "telegram-command-menu.ts", "Команды и подписи для меню/автодополнения; startGreetingPresenter")
     }
@@ -30,7 +30,7 @@ Container_Boundary(bot, "supabase/src — общий код (Deno)") {
         Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage, sendPhoto, setWebhook, setMyCommands")
         Component(weatherApiClient, "weatherApiClient", "fetch, JSON", "Получает текущую погоду через WeatherAPI.com")
         Component(cbrClient, "cbrApiClient", "fetch, разбор XML", "XML_daily.asp: курсы, номинал, дата; кросс-курс через RUB")
-        Component(jokeClient, "jokeApiClient", "fetch, JSON", "Случайная шутка из JokeAPI в safe-mode")
+        Component(jokeClient, "jokeApiClient", "fetch, JSON", "Случайная шутка из JokeAPI в safe-mode; код 106 — нет шуток")
         Component(dogClient, "dogApiClient", "fetch, JSON", "Случайное фото собаки или фото породы из Dog CEO")
         Component(translateClient, "deepseekApiClient", "fetch, JSON", "Переводит шутку на русский через DeepSeek")
     }
@@ -38,23 +38,23 @@ Container_Boundary(bot, "supabase/src — общий код (Deno)") {
     Component(config, "config", "config.ts", "TELEGRAM_TOKEN, WEBHOOK_SECRET, WEATHER_API_KEY, PUBLIC_URL; DEEPSEEK_API_KEY — опционально")
 }
 
-Rel(webhookFn, webhookRouter, "routeMessage(update.message)")
+Rel(webhookFn, messageRouter, "execute(update)")
 Rel(webhookFn, config, "webhookSecret")
 Rel(setWebhookFn, apiClient, "setWebhook(), setMyCommands()")
 Rel(setWebhookFn, commandMenu, "Использует список команд")
 Rel(setWebhookFn, config, "publicUrl, webhookSecret")
-Rel(webhookRouter, useCases, "команда → сценарий")
+Rel(messageRouter, useCases, "команда → сценарий")
 Rel(useCases, presenters, "текст ответа")
 Rel(useCases, apiClient, "sendMessage(), sendPhoto()")
 Rel(useCases, translateClient, "translate(text), optional")
 Rel(apiClient, telegram, "HTTPS/JSON")
 Rel(cbrClient, cbr, "GET /scripts/XML_daily.asp", "HTTPS, XML")
 Rel(weatherApiClient, weatherApi, "GET /v1/current.json", "HTTPS/JSON")
-Rel(jokeClient, jokeApi, "GET /joke/{категория}?safe-mode", "HTTPS/JSON")
-Rel(dogClient, dogApi, "GET /breeds/image/random", "HTTPS/JSON")
+Rel(jokeClient, jokeApi, "GET /joke/{категория}?safe-mode (&contains=<слово>)", "HTTPS/JSON")
+Rel(dogClient, dogApi, "GET /breeds/image/random | /breed/{breed}/images/random", "HTTPS/JSON")
 Rel(translateClient, deepseekApi, "POST /chat/completions", "HTTPS/JSON")
 
-note right of webhookRouter
+note right of messageRouter
   FR-1. Маршрутизация по команде
   /start → startGreetingUseCase
   /convert → convertCurrencyUseCase

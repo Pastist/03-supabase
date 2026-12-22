@@ -7,15 +7,15 @@ System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
 System_Ext(cbr, "Сервис курсов ЦБ РФ", "cbr.ru/scripts/XML_daily.asp")
 
 Container_Boundary(bot, "Общий код бота (Deno, supabase/src)") {
-    Component(messageRouter, "routeMessage", "telegram-webhook-router.ts", "FR-1: диспетчеризация команды и аргументов")
+    Component(messageRouter, "messageRouter", "message-router.ts", "FR-1: диспетчеризация команды и аргументов")
     Component(convertUseCase, "convertCurrencyUseCase", "Use case", "FR-3: валидация входа и выбор ответа")
     Component(convertPresenter, "convertCurrencyPresenter", "TypeScript-модуль", "FR-3.1: тексты и форматирование чисел")
     Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")
-    Component(cbrClient, "cbrApiClient", "fetch, разбор XML", "getRate(from, to) → { date, rate }")
+    Component(cbrClient, "cbrApiClient", "fetch, разбор XML", "resolveCurrency(text) → код валюты; getRate(from, to) → { date, rate }")
 }
 
-Rel(messageRouter, convertUseCase, "«/convert» { amount, from, to }")
-Rel(convertUseCase, cbrClient, "getRate(from, to)")
+Rel(messageRouter, convertUseCase, "«/convert» { amount, words }")
+Rel(convertUseCase, cbrClient, "resolveCurrency(text) / getRate(from, to)")
 Rel(cbrClient, cbr, "GET /scripts/XML_daily.asp", "HTTPS, XML")
 Rel(convertUseCase, convertPresenter, "converted / unknownCurrency / ratesUnavailable / invalidRequest")
 Rel(convertUseCase, apiClient, "sendMessage(text)")
@@ -37,7 +37,7 @@ end note
 
 note right of messageRouter
   Вызывается из edge function telegram-webhook (03-component.puml).
-  Разбор аргументов /convert — parseConvertArgs в том же файле.
+  Разбор аргументов /convert — parsePayload в message-router.ts;
 end note
 
 SHOW_LEGEND()

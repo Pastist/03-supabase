@@ -1,10 +1,10 @@
 // Dog CEO breed paths -> Russian captions and input aliases (FR-2.2, FR-2.4).
-// The dictionary belongs to the presenter: get-dog-presenter.mjs is its only reader.
+// The dictionary belongs to the /dog use case: get-dog-use-case.ts is its only reader.
 // A path is breed or breed/sub-breed (/breed/terrier/yorkshire/images/random); aliases are
 // normalised before lookup (case, yo -> e, hyphens -> spaces, punctuation stripped).
 export type DogBreedEntry = [path: string, name: string, aliases: string[]];
 
-export const dogBreeds: DogBreedEntry[] = [
+const BREEDS: DogBreedEntry[] = [
   ["corgi", "Корги", ["корги", "вельш корги"]],
   ["corgi/cardigan", "Корги-кардиган", ["корги кардиган", "кардиган"]],
   ["pembroke", "Вельш-корги пемброк", ["вельш корги пемброк", "пемброк"]],
@@ -152,3 +152,60 @@ export const dogBreeds: DogBreedEntry[] = [
   ["pyrenees", "Пиренейская горная собака", ["пиренейская горная собака"]],
   ["african/wild", "Африканская дикая собака", []],
 ];
+
+const normalizeBreedName = (text: unknown): string =>
+  String(text ?? "")
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[-–—]/g, " ")
+    .replace(/[.,!?]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Built once per process from the breed dictionary (FR-2.2, FR-2.4).
+const breedPaths = new Map<string, string>(
+  BREEDS.flatMap(([path, , aliases]) => aliases.map((alias): [string, string] => [alias, path])),
+);
+const breedNames = new Map<string, string>(
+  BREEDS.map(([path, name]): [string, string] => [path, name]),
+);
+
+// The image URL carries the breed with dashes: https://images.dog.ceo/breeds/terrier-yorkshire/<file>.jpg
+const pathFromImageCode = (code: string): string => code.replace("-", "/");
+
+export const dogBreeds = {
+  // FR-2.4: a Russian breed name/synonym or a Latin code (optionally with a sub-breed) → service path.
+  pathFor(text?: string): string | undefined {
+    const normalized = normalizeBreedName(text);
+
+    if (!normalized) {
+      return undefined;
+    }
+
+    const known = breedPaths.get(normalized);
+
+    if (known) {
+      return known;
+    }
+
+    return /^[a-z]+(\/[a-z]+)?$/.test(normalized) ? normalized : undefined;
+  },
+
+  // FR-2.2: Russian name from the dictionary; an unknown breed keeps the service code.
+  nameFor(breed?: string): string {
+    const code = String(breed ?? "");
+
+    if (!code) {
+      return "Собака";
+    }
+
+    const full = breedNames.get(pathFromImageCode(code));
+
+    if (full) {
+      return full;
+    }
+
+    const first = code.split("-")[0];
+    return breedNames.get(first) ?? first;
+  },
+};

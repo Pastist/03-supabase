@@ -9,6 +9,7 @@ type CodedError = Error & { code?: string };
 
 interface JokeApiResponse {
   error?: boolean;
+  code?: number | string;
   message?: string;
   type?: string;
   joke?: string;
@@ -38,10 +39,17 @@ export const jokeApiClient = {
     });
     const data = (await response.json().catch(() => null)) as JokeApiResponse | null;
 
-    // The service reports an unknown category and "no safe jokes" the same way.
+    // Code 106 means nothing was found (unknown category, no safe jokes, no such word);
+    // any other error code or an error without a code is a service failure (FR-2, §6).
     if (data?.error) {
-      const error = new Error(`JokeAPI returned an error: ${data.message ?? "unknown"}`) as CodedError;
-      error.code = "CATEGORY_NOT_FOUND";
+      const error = new Error(
+        `JokeAPI returned an error: ${data.message ?? "unknown"} (code ${data.code ?? "none"})`,
+      ) as CodedError;
+
+      if (Number(data.code) === 106) {
+        error.code = "CATEGORY_NOT_FOUND";
+      }
+
       throw error;
     }
 

@@ -7,18 +7,19 @@ System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
 System_Ext(dogApi, "Dog CEO", "dog.ceo/api")
 
 Container_Boundary(bot, "Общий код бота (Deno, supabase/src)") {
-    Component(messageRouter, "routeMessage", "telegram-webhook-router.ts", "FR-1: диспетчеризация команды и аргументов")
+    Component(messageRouter, "messageRouter", "message-router.ts", "FR-1: диспетчеризация команды и аргументов")
     Component(dogUseCase, "getDogUseCase", "Use case", "FR-2: порода и выбор фото")
-    Component(dogPresenter, "getDogPresenter", "TypeScript-модуль", "FR-2: словарь пород (breedPath) и подпись с породой")
+    Component(dogPresenter, "getDogPresenter", "TypeScript-модуль", "FR-2.2: подпись с названием породы и тексты ошибок")
+    Component(dogBreeds, "dogBreeds", "TypeScript-модуль", "FR-2.2/FR-2.4: словарь пород — путь Dog CEO и русское название")
     Component(apiClient, "telegramApiClient", "fetch, JSON", "sendPhoto")
     Component(dogClient, "dogApiClient", "fetch, JSON", "getRandomDogPhoto(breedPath) → { imageUrl, breed }, downloadPhoto")
 }
 
 Rel(messageRouter, dogUseCase, "«/dog» { breed }")
-Rel(dogUseCase, dogPresenter, "breedPath(text) → путь породы")
+Rel(dogUseCase, dogBreeds, "pathFor(text) → путь породы / nameFor(code) → название")
 Rel(dogUseCase, dogClient, "getRandomDogPhoto(breedPath) / downloadPhoto")
 Rel(dogClient, dogApi, "GET /breeds/image/random | /breed/{breed}/images/random", "HTTPS/JSON")
-Rel(dogUseCase, dogPresenter, "dogPhoto / dogUnavailable / sendPhotoFailed")
+Rel(dogUseCase, dogPresenter, "dogPhoto(name) / dogUnavailable / sendPhotoFailed")
 Rel(dogUseCase, apiClient, "sendPhoto(image, caption)")
 Rel(apiClient, telegram, "HTTPS/JSON")
 
@@ -30,9 +31,10 @@ note right of dogUseCase
   картинка скачивается и уходит в Telegram файлом (NFR-3)
 end note
 
-note right of dogPresenter
-  Подпись: название породы — по-русски из словаря бота
-  (presentation/dog-breeds.ts), для остальных пород — код сервиса.
+note right of dogBreeds
+  Словарь: путь Dog CEO, русское название и алиасы ввода.
+  Название для подписи — по-русски из словаря бота,
+  для остальных пород — код сервиса (FR-2.2).
   Голое слово без команды (корги) сюда не попадает (FR-2.6).
 end note
 

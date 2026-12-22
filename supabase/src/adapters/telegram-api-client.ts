@@ -1,5 +1,10 @@
 import {config} from "../config.ts";
 
+// A hung Bot API request must not stall the webhook handler.
+const REQUEST_TIMEOUT_MS = 5000;
+// Uploading a photo is a bigger request; a slower link must not cut the reply.
+const SEND_PHOTO_TIMEOUT_MS = 20000;
+
 export interface TelegramMessage {
     chat: {id: number};
     from?: {first_name?: string};
@@ -30,11 +35,20 @@ export const telegramApiClient = {
     baseUrl: `https://api.telegram.org/bot${config.telegramToken}`,
 
     async sendMessage(chatId: number | string, text: string): Promise<void> {
-        await fetch(`${this.baseUrl}/sendMessage`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({chat_id: chatId, text}),
-        });
+        try {
+            const response = await fetch(`${this.baseUrl}/sendMessage`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({chat_id: chatId, text}),
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            });
+
+            if (!response.ok) {
+                console.error(`sendMessage failed: HTTP ${response.status}`);
+            }
+        } catch (error) {
+            console.error("sendMessage failed:", (error as Error).message);
+        }
     },
 
     // Sends a photo with a caption: a ready file ({ bytes, contentType }) as multipart, or a URL.
@@ -55,7 +69,13 @@ export const telegramApiClient = {
             body = form;
         }
 
-        const response = await fetch(`${this.baseUrl}/sendPhoto`, {method: "POST", headers, body});
+        const response = await fetch(`${this.baseUrl}/sendPhoto`, {
+            method: "POST",
+            headers,
+            body,
+            signal: AbortSignal.timeout(SEND_PHOTO_TIMEOUT_MS),
+        });
+
         const result = (await response.json().catch(() => null)) as TelegramApiResponse | null;
         // Telegram can return HTTP 200 with an API-level error in `ok`.
         if (!response.ok || !result?.ok) {
@@ -69,8 +89,16 @@ export const telegramApiClient = {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({commands}),
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
-        return response.json();
+
+        const result = (await response.json().catch(() => null)) as TelegramApiResponse | null;
+        // Telegram can return HTTP 200 with an API-level error in `ok`.
+        if (!response.ok || !result?.ok) {
+            throw new Error(`Telegram setMyCommands failed: ${result?.description || `HTTP ${response.status}`}`);
+        }
+
+        return result;
     },
 
     async setWebhook(webhookUrl: string): Promise<unknown> {
@@ -78,7 +106,20 @@ export const telegramApiClient = {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({url: webhookUrl, secret_token: config.webhookSecret}),
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
-        return response.json();
-    }
+
+        // Check HTTP status before parsing the Bot API response.
+        if (!response.ok) {
+            throw new Error(`Telegram setWebhook failed with HTTP ${response.status}`);
+        }
+
+        const result = (await response.json().catch(() => null)) as TelegramApiResponse | null;
+        // Telegram can return HTTP 200 with an API-level error in `ok`.
+        if (!result?.ok) {
+            throw new Error(`Telegram rejected setWebhook: ${result?.description || "unknown error"}`);
+        }
+
+        return result;
+    },
 };

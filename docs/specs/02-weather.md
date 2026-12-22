@@ -12,7 +12,7 @@ answers:
   - по каким критериям приёмки проверяется доработка «погода»
 related: [docs/specs/01-currency-exchange.md, docs/use-cases/user/uc-get-weather.puml, docs/c4/03-component.puml]
 source_files: [supabase/src/adapters/weather-api-client.ts, supabase/src/application/get-weather-use-case.ts, supabase/src/presentation/get-weather-presenter.ts, supabase/src/config.ts, docs/specs/01-currency-exchange.md, docs/use-cases/user/uc-get-weather.puml]
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-23
 ---
 # ТЗ: Telegram-бот — погода в городе
  
@@ -131,6 +131,8 @@ last_reviewed: 2026-12-17
 
 Строка `/start — приветствие` в этот список не входит: это зафиксировано как ошибка в ТЗ «Конвертация валют», FR-4.
  
+Актуальные тексты приветствия и ответа по умолчанию после доработок «шутки» и «фото собаки» — в [03-joke.md](03-joke.md) FR-3, FR-4 и [04-dog.md](04-dog.md) FR-3, FR-4.
+
 ## 6. Интеграция с сервисом погоды
  
 | Параметр | Значение |

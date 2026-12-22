@@ -10,8 +10,8 @@ answers:
   - что бот отвечает, если сервис фото недоступен
   - по каким критериям приёмки проверяется доработка «фото собаки»
 related: [docs/specs/03-joke.md, docs/specs/02-weather.md]
-source_files: [supabase/src/presentation/telegram-webhook-router.ts, supabase/src/application/get-dog-use-case.ts, supabase/src/adapters/dog-api-client.ts, supabase/src/presentation/get-dog-presenter.ts, supabase/src/presentation/dog-breeds.ts, supabase/src/adapters/telegram-api-client.ts, supabase/src/config.ts]
-last_reviewed: 2026-12-17
+source_files: [supabase/src/presentation/message-router.ts, supabase/src/application/get-dog-use-case.ts, supabase/src/adapters/dog-api-client.ts, supabase/src/presentation/get-dog-presenter.ts, supabase/src/application/dog-breeds.ts, supabase/src/adapters/telegram-api-client.ts, supabase/src/config.ts]
+last_reviewed: 2026-12-23
 ---
 # ТЗ: Telegram-бот - фото собаки
  
@@ -101,11 +101,10 @@ last_reviewed: 2026-12-17
  
 ```text
 Рад буду помочь, выбери команду:
-/start - приветствие
-/convert <сумма> <из валюты> <в валюту> - конвертация, например /convert 100 USD EUR
-/weather <город> - погода сейчас, например /weather Минск
-/joke [категория] - шутка, например /joke programming
-/dog [порода] - фото собаки, например /dog корги
+/convert <сумма> <из валюты> <в валюту> — конвертация, например /convert 100 USD EUR
+/weather <город> — погода сейчас, например /weather Минск
+/joke [категория] — шутка, например /joke programming
+/dog [порода] — фото собаки, например /dog корги
 ```
  
 ## 6. Интеграция с сервисом фото
@@ -141,7 +140,7 @@ last_reviewed: 2026-12-17
 | AC-4 | Пользователь отправляет `/dog пожалуйста` | Слово не распознано как порода → случайное фото с подписью породы; ошибки нет |
 | AC-5 | Сервис фото недоступен (например, неверный адрес в настройках) | «Сервис с фото собак сейчас недоступен, попробуй позже»; бот продолжает отвечать на другие команды |
 | AC-6 | Telegram отклонил отправку картинки | «Не получилось отправить фото, попробуй ещё раз» |
-| AC-7 | Пользователь отправляет `/start` | Приветствие с примерами всех пяти команд, включая `/dog` |
+| AC-7 | Пользователь отправляет `/start` | Приветствие с примерами команд `/convert`, `/weather`, `/joke` и `/dog` |
 | AC-8 | Пользователь отправляет `привет` | «Рад буду помочь, выбери команду:» и список команд, включая `/dog` |
 | AC-9 | Пользователь отправляет `/joke` | Работает как до доработки |
 | AC-10 | Пользователь отправляет `/dog корги` (или `/dog corgi`) | Фото корги с подписью, где указана порода |
