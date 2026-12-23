@@ -31,7 +31,8 @@ note right of bot
   * любой другой запрос — подсказка доступных команд
   Эхо-ответ с задержкой 5 секунд удалён (FR-1.5).
   Бот работает как Supabase Edge Functions (Deno):
-  telegram-webhook принимает обновления, set-webhook регистрирует webhook и меню.
+  telegram-webhook принимает обновления, set-webhook регистрирует webhook и меню,
+  health — liveness-проба (GET /functions/v1/health).
   Команды маршрутизирует messageRouter (presentation/message-router.ts, FR-1).
   Сценарии: uc-start-greeting, uc-convert-currency,
   uc-get-weather, uc-get-joke, uc-get-dog,

@@ -16,6 +16,7 @@ Deployment_Node(supabaseCloud, "Supabase Cloud", "Проект Supabase") {
     Deployment_Node(edgeRuntime, "Edge Functions", "Supabase Edge Runtime, Deno 2", "supabase/functions") {
         Container(webhookFn, "telegram-webhook", "Deno, withSupabase", "POST /functions/v1/telegram-webhook: принимает webhook, выполняет сценарии и отправляет ответы")
         Container(setWebhookFn, "set-webhook", "Deno, withSupabase", "Регистрирует webhook и меню команд; вызывается после деплоя")
+        Container(healthFn, "health", "Deno, withSupabase", "GET /functions/v1/health: liveness-проба, отвечает {\"ok\":true} без JWT и API-ключа")
     }
 }
 
@@ -30,11 +31,12 @@ Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JS
 Rel(webhookFn, deepseekApi, "Переводит шутку на русский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
 
 note right of edgeRuntime
-  Деплой: supabase functions deploy telegram-webhook set-webhook.
-  В config.toml у обеих функций verify_jwt = false.
+  Деплой: supabase functions deploy telegram-webhook set-webhook health.
+  В config.toml у всех трёх функций verify_jwt = false.
   Секреты: supabase secrets set --env-file supabase/functions/.env.
   PUBLIC_URL = https://<project-ref>.supabase.co;
   адрес webhook = <PUBLIC_URL>/functions/v1/telegram-webhook.
+  Liveness-проба: https://<project-ref>.supabase.co/functions/v1/health.
   После деплоя set-webhook вызывается один раз
   (повторный вызов безопасен).
   В production обновления Telegram доставляются

@@ -15,7 +15,8 @@ System_Ext(deepseekApi, "DeepSeek API", "Перевод шуток: api.deepseek
 System_Boundary(supabase, "Supabase проект — Edge Functions (Deno)") {
     Container(webhookFn, "telegram-webhook", "Supabase Edge Function, TypeScript, withSupabase", "POST /functions/v1/telegram-webhook: проверяет секретный токен, маршрутизирует команды, отправляет ответы, шутит и присылает фото собак")
     Container(setWebhookFn, "set-webhook", "Supabase Edge Function, TypeScript, withSupabase", "Регистрирует webhook на telegram-webhook и меню команд; вызов идемпотентен")
-    Container(lib, "Общий код supabase/src", "TypeScript-модули (Deno)", "presentation/, application/, adapters/, config.ts — импортируются обеими функциями")
+    Container(healthFn, "health", "Supabase Edge Function, TypeScript, withSupabase", "GET /functions/v1/health: liveness-проба, отвечает {\"ok\":true} без JWT и API-ключа")
+    Container(lib, "Общий код supabase/src", "TypeScript-модули (Deno)", "presentation/, application/, adapters/, config.ts — импортируются функциями")
 }
 
 Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram-клиент")
@@ -41,7 +42,12 @@ end note
 note right of setWebhookFn
   Вызывается один раз после деплоя, повторный вызов безопасен.
   Адрес webhook: <PUBLIC_URL>/functions/v1/telegram-webhook.
-  В config.toml у обеих функций verify_jwt = false.
+  В config.toml у всех трёх функций verify_jwt = false.
+end note
+
+note right of healthFn
+  Liveness-проба проекта: открывается в браузере
+  и опрашивается монитором доступности; секретов не раскрывает.
 end note
 
 SHOW_LEGEND()

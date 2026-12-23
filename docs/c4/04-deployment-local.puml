@@ -13,14 +13,18 @@ System_Ext(dogApi, "Dog CEO", "dog.ceo/api")
 System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
 
 Deployment_Node(workstation, "Рабочая станция разработчика", "Windows") {
-    Container(tunnel, "HTTPS-туннель", "ngrok / cloudflared", "Публичный HTTPS-адрес локального API: Telegram доставляет webhook только по HTTPS")
-    Deployment_Node(localStack, "Локальный стек Supabase", "supabase start; supabase functions serve --env-file supabase/functions/.env", "Deno Edge Runtime (deno_version = 2), локальный API :54321") {
+    Container(devScript, "scripts/dev.ts", "deno task dev:start", "Идемпотентный запуск: туннель → PUBLIC_URL в supabase/functions/.env → стек → регистрация webhook при смене адреса")
+    Container(tunnel, "HTTPS-туннель CloudPub", "clo (CloudPub), deno task dev:tunnel", "Публичный HTTPS-адрес локального API: Telegram доставляет webhook только по HTTPS")
+    Deployment_Node(localStack, "Локальный стек Supabase", "deno task dev:up (npx supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,supavisor); deno task dev:fn — hot reload", "Deno Edge Runtime (deno_version = 2), локальный API :54321") {
         Container(webhookFn, "telegram-webhook (local)", "Deno, withSupabase", "Принимает webhook через туннель, выполняет сценарии и отправляет ответы")
         Container(setWebhookFn, "set-webhook (local)", "Deno, withSupabase", "Регистрирует webhook на адрес туннеля и меню команд")
+        Container(healthFn, "health (local)", "Deno, withSupabase", "GET /functions/v1/health: liveness-проба, отвечает {\"ok\":true} без JWT")
     }
 }
 
 Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram-клиент")
+Rel(devScript, localStack, "Поднимает и перезапускает стек", "deno task dev:up / dev:stack:down")
+Rel(devScript, tunnel, "Запускает туннель", "deno task dev:tunnel")
 Rel(telegram, tunnel, "POST /functions/v1/telegram-webhook", "HTTPS/JSON + секретный токен")
 Rel(tunnel, webhookFn, "Пробрасывает запрос", "HTTP :54321/functions/v1/telegram-webhook")
 Rel(webhookFn, telegram, "Отправляет ответы и фото", "HTTPS/JSON: sendMessage, sendPhoto")
@@ -32,11 +36,14 @@ Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JS
 Rel(webhookFn, deepseekApi, "Переводит шутку на русский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
 
 note right of localStack
-  Запуск: supabase start или supabase functions serve --env-file supabase/functions/.env.
+  Запуск: deno task dev:start (scripts/dev.ts, идемпотентно): переиспользует туннель CloudPub,
+  обновляет PUBLIC_URL в supabase/functions/.env, поднимает стек и регистрирует webhook.
+  Отдельные шаги (из каталога supabase/): dev:up — стек, dev:tunnel — CloudPub,
+  dev:webhook — POST http://127.0.0.1:54321/functions/v1/set-webhook, dev:fn — hot reload.
   Настройки и секреты — в локальном supabase/functions/.env (не коммитится):
   TELEGRAM_TOKEN, WEBHOOK_SECRET, WEATHER_API_KEY, PUBLIC_URL, DEEPSEEK_API_KEY.
-  PUBLIC_URL = публичный адрес туннеля; после запуска один раз вызывается
-  set-webhook: POST <PUBLIC_URL>/functions/v1/set-webhook.
+  PUBLIC_URL = публичный адрес туннеля.
+  Liveness локально: http://127.0.0.1:54321/functions/v1/health.
   Long polling не используется: обновления приходят только через webhook.
 end note
 

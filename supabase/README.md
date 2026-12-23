@@ -8,10 +8,17 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 The hosted Edge Runtime is Deno-based and does not provide every Node.js global: `Buffer`, for example, exists in local Deno but is `undefined` in production (`ReferenceError: Buffer is not defined`). Stay with Web-standard APIs: `Uint8Array`, `TextEncoder`/`TextDecoder`, `Blob`, `FormData`, `URL`, `fetch`, `AbortSignal.timeout()`. Environment variables are read through `process.env` in `src/config.ts`.
 
-Useful commands:
+Useful commands (run from this `supabase/` folder):
 
-- `supabase functions deploy telegram-webhook` — deploy the webhook function (`verify_jwt = false` is set in `config.toml`);
+- `deno task dev:start` — idempotent local launch (`scripts/dev.ts`): reuses the CloudPub tunnel, syncs `PUBLIC_URL` in `supabase/functions/.env`, starts the local stack and registers the Telegram webhook when the tunnel address changed (flags: `--restart`, `--no-webhook`);
+- `deno task dev:up` / `deno task dev:down` — start / stop the local stack (the tunnel stays untouched on `dev:down`);
+- `deno task dev:tunnel` / `dev:tunnel:ls` / `dev:tunnel:stop` — publish the local API through CloudPub (`clo`) and inspect the public URL;
+- `deno task dev:webhook` — register the webhook and the command menu (`set-webhook` function);
+- `deno task dev:fn` — serve functions with hot reload;
+- `npx supabase functions deploy telegram-webhook set-webhook health` — deploy the functions (`verify_jwt = false` is set in `config.toml`);
 - `supabase logs --remote --service functions --since 15m --output-format text` — console logs of the deployed functions (`--service function-edge` shows invocations);
 - `supabase secrets set --env-file supabase/functions/.env` — upload secrets to the linked project.
+
+The deployed project answers its liveness probe at `https://<project-ref>.supabase.co/functions/v1/health` (`{"ok":true}`).
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.

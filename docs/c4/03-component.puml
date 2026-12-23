@@ -13,6 +13,8 @@ System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
 Container_Boundary(functions, "supabase/functions — точки входа (Deno, withSupabase)") {
     Component(webhookFn, "telegram-webhook", "Edge Function", "POST /functions/v1/telegram-webhook: проверка метода и секрета, update → messageRouter.execute (FR-1.4); всегда отвечает 200")
     Component(setWebhookFn, "set-webhook", "Edge Function", "setWebhook() на <PUBLIC_URL>/functions/v1/telegram-webhook и setMyCommands() с меню команд")
+    Component(healthFn, "health", "Edge Function", "GET /functions/v1/health: liveness-проба, отвечает {\"ok\":true} без JWT (auth: \"none\")")
+    Component(helloWorldFn, "hello-world", "Edge Function", "Публичная тестовая функция: отвечает Hello, world без JWT (auth: \"none\")")
 }
 
 Container_Boundary(bot, "supabase/src — общий код (Deno)") {
