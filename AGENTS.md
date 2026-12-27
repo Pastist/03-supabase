@@ -22,23 +22,23 @@ These guidelines apply to `03-supabase` (Supabase Edge Functions, Deno) and its 
 - `presentation/message-router.ts` — `messageRouter`: the single routing point (FR-1); `execute(update)` reads `update.message`, determines the command by the first word, maps text arguments to the use case payload (`{ city }`, `{ amount, words }`, `{ category, extraWords }`, `{ breed }`) and calls the use case; unknown commands go to `unrecognizedMessageUseCase`.
 - `presentation/convert-currency-presenter.ts` — `convertCurrencyPresenter`: `converted`, `unknownCurrency`, `ratesUnavailable`, `invalidRequest`.
 - `presentation/get-weather-presenter.ts` — `getWeatherPresenter`: `weather`, `cityMissing`, `cityNotFound`, `quotaExceeded`, `weatherUnavailable`.
-- `presentation/get-joke-presenter.ts` — `getJokePresenter`: `joke`, `noJokes`, `noJokesByWord`, `invalidRequest`, `jokesUnavailable`.
+- `presentation/get-joke-presenter.ts` — `getJokePresenter`: `joke`, `noJokes`, `noJokesByWord`, `invalidRequest`, `jokesUnavailable`, `unavailable`.
 - `presentation/get-dog-presenter.ts` — `getDogPresenter`: `dogPhoto(breedName)`, `dogUnavailable`, `sendPhotoFailed`.
-- `presentation/telegram-command-menu.ts` — `telegramCommandMenu`: the shared Telegram command list used by the webhook and menu startup; the file also hosts `startGreetingPresenter` (`greeting`). `/start` is intentionally not in the menu: Telegram sends it from the Start button on first entry, and `messageRouter` still routes it.
-- `presentation/unrecognized-message-presenter.ts` — `unrecognizedMessagePresenter`: `hint`.
+- `presentation/telegram-command-menu.ts` — `telegramCommandMenu`: the shared Telegram command list used by the webhook and menu startup; the file also hosts `startGreetingPresenter` (`greeting`, `unavailable`). `/start` is intentionally not in the menu: Telegram sends it from the Start button on first entry, and `messageRouter` still routes it.
+- `presentation/unrecognized-message-presenter.ts` — `unrecognizedMessagePresenter`: `hint`, `unavailable`.
 
 ### application/
 
 - `application/convert-currency-use-case.ts` — `convertCurrencyUseCase`: validates `{ amount, words }` — splits the words into two currency codes through `cbrApiClient.resolveCurrency` (by «в»/«во» when present, otherwise by the first split where both sides resolve; Russian names, 3+ letter abbreviations and compound names are supported), gets the rate and picks the reply.
 - `application/get-weather-use-case.ts` — `getWeatherUseCase`: validates `{ city }`, gets the weather and picks the reply.
-- `application/get-joke-use-case.ts` — `getJokeUseCase`: validates `{ category, extraWords }` (any extra word is a wrong format, FR-2.5); treats a first word that is not a service category as a search word (non-Latin words are translated to English through DeepSeek, cached; skipped without a key), gets the joke, translates it to Russian (cached; skipped without a key) and picks the reply.
+- `application/get-joke-use-case.ts` — `getJokeUseCase`: validates `{ category, extraWords }` (any extra word is a wrong format, FR-2.5); treats a first word that is not a service category as a search word (non-Latin words are translated to English through DeepSeek, cached; skipped without a key), gets the joke, translates it to Russian (cached; skipped without a key) and picks the reply; a reply Telegram did not accept is retried once with `unavailable` (FR-2).
 - `application/get-dog-use-case.ts` — `getDogUseCase`: resolves `{ breed }` through `dogBreeds.pathFor`, falls back to a random photo for an unknown breed (FR-2.5), downloads the photo through `dogApiClient.downloadPhoto` and sends it as a file; the caption names the breed from `dogBreeds.nameFor(photo.breed)` (FR-2.2).
 - `application/dog-breeds.ts` — `dogBreeds`: the breed dictionary (data + lookup): `pathFor(text)` → Dog CEO path, `nameFor(breed)` → Russian caption; read only by `get-dog-use-case.ts`.
-- `application/start-greeting-use-case.ts`, `application/unrecognized-message-use-case.ts` — simple replies.
+- `application/start-greeting-use-case.ts`, `application/unrecognized-message-use-case.ts` — simple replies; a reply Telegram did not accept is retried once with `unavailable` (FR-2, FR-4).
 
 ### adapters/
 
-- `adapters/telegram-api-client.ts` — `telegramApiClient`: `sendMessage(chatId, text)` (errors are logged, not thrown), `sendPhoto(chatId, photo, caption)` (a ready file `{ bytes, contentType }` as multipart, or a URL; throws so the use case can reply with a hint), `setWebhook(url)`, `setMyCommands(commands)`; per-request timeouts (5 s, 20 s for a photo upload).
+- `adapters/telegram-api-client.ts` — `telegramApiClient`: `sendMessage(chatId, text)` → `true`/`false` (errors are logged, not thrown), `sendPhoto(chatId, photo, caption)` (a ready file `{ bytes, contentType }` as multipart, or a URL; throws so the use case can reply with a hint), `setWebhook(url)`, `setMyCommands(commands)`; per-request timeouts (5 s, 20 s for a photo upload).
 - `adapters/cbr-api-client.ts` — `cbrApiClient`: `resolveCurrency(text)` → ISO code (Russian names, declensions, abbreviations and compound names); `getRate(from, to)` → `{ date, rate }` from `XML_daily.asp` (windows-1251), cross-rate through RUB; the `UNKNOWN_CURRENCY` error carries `currency`.
 - `adapters/weather-api-client.ts` — `weatherApiClient`: `getCurrentWeather(city)` → current weather from WeatherAPI.com (`lang=ru`); `CITY_NOT_FOUND` for an unknown city, `WEATHER_QUOTA` for HTTP 429.
 - `adapters/joke-api-client.ts` — `jokeApiClient`: `isCategory(text)`, `getJoke(category, searchWord)` → `{ type: "single", text }` or `{ type: "twopart", setup, delivery }` (safe-mode, optional `contains` filter); only code `106` marks "nothing found" (`CATEGORY_NOT_FOUND`), any other error is a service failure.
@@ -73,6 +73,13 @@ Do not introduce dependency inversion, interfaces, dependency injection or separ
 - Handle external-service failures inside the use case with a user reply, not a thrown error (NFR-1, NFR-3). `cbrApiClient` reports an unknown currency as an error with `code: "UNKNOWN_CURRENCY"` and `currency`; `weatherApiClient` reports an unknown city as `code: "CITY_NOT_FOUND"`.
 - The echo reply and its 5-second delay are removed by FR-1.5; do not reintroduce them.
 
+## Tests
+
+- `supabase/tests/` holds `Deno.test` tests; run them from `supabase/` with `deno task test`.
+- The tests make no network calls: `globalThis.fetch` is replaced by a stub that answers the CBR XML and records the text sent to `sendMessage`. `tests/test-env.ts` sets dummy environment values and is imported first, because `config.ts` checks them on import.
+- A new scenario (or a new command in `message-router.ts`) comes with a test that pins the reply text copied from the spec (`docs/specs/*.md`), including the error replies.
+- `deno task test` type-checks the code as well: run it before a deploy, because `deno lint` alone does not check types.
+
 ## Dependency exception
 
 - `application/` must not import from `presentation/`, with one temporary exception: a use case imports **its own** presenter.
@@ -80,11 +87,12 @@ Do not introduce dependency inversion, interfaces, dependency injection or separ
 
 ## Environments (dev and prod bots)
 
-- Use separate Telegram bots and tokens for development and production. The development token lives in `supabase/functions/.env` (gitignored); production secrets never leave the hosted project.
+- Use separate Telegram bots and tokens for development and production. `supabase/functions/.env.example` describes the development bot's environment: copy it to `supabase/functions/.env` (gitignored), which holds only the development token, the development webhook secret, the API keys and the tunnel `PUBLIC_URL`; production secrets never leave the hosted project, and this file is never uploaded to it.
 - Local development uses the **webhook** and the **CloudPub** tunnel: `deno task dev:start` (`scripts/dev.ts`) reuses the CloudPub endpoint, writes `PUBLIC_URL` to `supabase/functions/.env`, restarts the local stack only when the env file changed (or with `--restart`) and registers the Telegram webhook only when the tunnel address changed. Long polling is not used.
 - Never combine the production token with a tunnel URL while production is live, because that would move production deliveries to the local machine.
 - Other tasks (run from `supabase/`): `deno task dev:up` starts the minimal local stack, `deno task dev:down` stops the stack and the tunnel, `deno task dev:webhook` registers the webhook and the menu, `deno task dev:fn` serves functions with hot reload.
-- Deploy: `npx supabase functions deploy telegram-webhook` (and `set-webhook`, `health`); `verify_jwt = false` is set in `supabase/config.toml`; secrets are uploaded with `supabase secrets set --env-file supabase/functions/.env`.
+- The tunnel and webhook tasks are cross-platform: `scripts/dev.ts` runs `clo` through `Deno.Command` (arguments as a list, no shell) and calls the local `set-webhook` through `fetch`; the tasks only wrap its subcommands (`dev:tunnel` → `tunnel`, `dev:tunnel:stop` → `tunnel-stop`, `dev:webhook` → `webhook`), so only `deno`, `npx` and `clo` are needed.
+- Deploy: `npx supabase functions deploy telegram-webhook` (and `set-webhook`, `health`); `verify_jwt = false` is set in `supabase/config.toml`. Production secrets are set one key at a time: `supabase secrets set TELEGRAM_TOKEN=… WEBHOOK_SECRET=… WEATHER_API_KEY=… DEEPSEEK_API_KEY=… PUBLIC_URL=https://<project-ref>.supabase.co` (check them with `supabase secrets list`); `supabase/functions/.env` belongs to the development bot, so `--env-file supabase/functions/.env` must never be used for the hosted project — it would upload the development token and the tunnel URL.
 - `health` is the liveness probe of the hosted project: `https://<project-ref>.supabase.co/functions/v1/health`.
 
 ## Planned evolution

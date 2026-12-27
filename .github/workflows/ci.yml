@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # The CloudPub and webhook tasks call deno, npx and clo only (no shell syntax), so linting,
+      # type-checking and the tests have to pass on every OS
+      - name: Lint
+        run: deno lint
+
+      # From supabase/ so the type-check uses supabase/deno.json and supabase/deno.lock
+      - name: Type-check
+        working-directory: supabase
+        run: >-
+          deno check
+          ../scripts/dev.ts
+          functions/telegram-webhook/index.ts
+          functions/set-webhook/index.ts
+          functions/health/index.ts
+          functions/hello-world/index.ts
+          tests/convert-command_test.ts
+          tests/joke-command_test.ts
+          tests/simple-replies_test.ts
+
+      - name: Tests
+        working-directory: supabase
+        run: deno task test

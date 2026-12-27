@@ -8,6 +8,11 @@ interface StartGreetingParams {
 
 export const startGreetingUseCase = {
   async execute({ chatId, firstName }: StartGreetingParams): Promise<void> {
-    await telegramApiClient.sendMessage(chatId, startGreetingPresenter.greeting(firstName));
+    const sent = await telegramApiClient.sendMessage(chatId, startGreetingPresenter.greeting(firstName));
+
+    // NFR-1: Telegram did not accept the message — try the service-unavailable reply
+    if (!sent) {
+      await telegramApiClient.sendMessage(chatId, startGreetingPresenter.unavailable());
+    }
   },
 };

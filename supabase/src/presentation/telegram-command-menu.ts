@@ -3,7 +3,7 @@ export interface TelegramCommandMenuItem {
   description: string;
 }
 
-// Commands for the Telegram menu button and "/" autocomplete (webhook and polling).
+// Commands for the Telegram menu button and "/" autocomplete (webhook).
 export const telegramCommandMenu: TelegramCommandMenuItem[] = [
   { command: "convert", description: "Конвертация валют" },
   { command: "weather", description: "Погода сейчас в городе" },
@@ -23,5 +23,10 @@ export const startGreetingPresenter = {
       "/joke programming",
       "/dog",
     ].join("\n");
+  },
+
+  // Telegram did not accept the message (FR-2, 01-currency-exchange.md)
+  unavailable(): string {
+    return "⚠️ Сервис сейчас недоступен, попробуй позже.";
   },
 };

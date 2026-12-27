@@ -11,7 +11,7 @@
   "tasks": {
     "dev:start": {
       "description": "One command: CloudPub tunnel + PUBLIC_URL in supabase/functions/.env + local stack + Telegram webhook (idempotent; flags: --restart, --no-webhook)",
-      "command": "deno run --allow-run --allow-read=functions/.env,.temp --allow-write=functions/.env,.temp --allow-net=127.0.0.1 ../scripts/dev.ts"
+      "command": "deno run --allow-run --allow-read=functions/.env,.temp --allow-write=functions/.env,.temp --allow-net=127.0.0.1:54321 ../scripts/dev.ts"
     },
     "dev:up": {
       "description": "Start the minimal local Supabase stack (db, kong, edge runtime, studio, logs); env comes from supabase/functions/.env",
@@ -33,8 +33,8 @@
       "command": "npx supabase stop --no-backup"
     },
     "dev:tunnel": {
-      "description": "Serve the CloudPub endpoint of the local API in the foreground: brings the telegram-webhook endpoint online (clo start) or serves it as is (clo run); the public URL is shown by dev:tunnel:ls",
-      "command": "pwsh -NoProfile -Command '$l = clo ls | Select-String \"\\[telegram-webhook\\]\"; if (-not $l) { \"endpoint is not registered: run deno task dev:tunnel:register\"; exit 1 }; if ($l.Line -like \"online*\") { clo run } else { clo start ($l.Line -split \"\\s+\")[1] }'"
+      "description": "Publish the CloudPub endpoint of the local API and keep serving it in the foreground (scripts/dev.ts tunnel, no shell: clo run); the public URL is shown by dev:tunnel:ls",
+      "command": "deno run --allow-run=clo ../scripts/dev.ts tunnel"
     },
     "dev:tunnel:register": {
       "description": "Register http://localhost:54321 as the CloudPub endpoint named telegram-webhook and print its public URL (put that URL into PUBLIC_URL in supabase/functions/.env)",
@@ -45,12 +45,12 @@
       "command": "clo ls"
     },
     "dev:tunnel:stop": {
-      "description": "Take the telegram-webhook endpoint offline (its GUID is looked up via clo ls); dev:tunnel brings it back online",
-      "command": "pwsh -NoProfile -Command '$l = clo ls | Select-String \"\\[telegram-webhook\\]\"; if (-not $l) { \"tunnel was not running\"; exit 0 }; $g = ($l.Line -split \"\\s+\")[1]; $p = Start-Process clo -ArgumentList \"stop\",$g -WindowStyle Hidden -PassThru; Start-Sleep -Seconds 3; if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }; \"stopped: $g\"'"
+      "description": "Take the telegram-webhook endpoint offline (scripts/dev.ts tunnel-stop, no shell; the GUID is looked up via clo ls); dev:tunnel brings it back online",
+      "command": "deno run --allow-run=clo ../scripts/dev.ts tunnel-stop"
     },
     "dev:webhook": {
-      "description": "Register the tunnel address as the Telegram webhook (set-webhook function)",
-      "command": "curl.exe -s http://127.0.0.1:54321/functions/v1/set-webhook"
+      "description": "Register the tunnel address as the Telegram webhook (scripts/dev.ts webhook calls the local set-webhook function through fetch)",
+      "command": "deno run --allow-net=127.0.0.1:54321 ../scripts/dev.ts webhook"
     },
     "dev:fn": {
       "description": "Edit functions with hot reload: serve them from the terminal (replaces the Edge Runtime from dev:up; env from supabase/functions/.env)",
@@ -59,6 +59,10 @@
     "dev:fn:debug": {
       "description": "Same as dev:fn plus a V8 debugger on port 8083: attach WebStorm/VS Code/Chrome and set breakpoints",
       "command": "npx supabase functions serve --inspect-mode run"
+    },
+    "test": {
+      "description": "Tests (Deno.test) of command routing and replies: fetch is stubbed (CBR XML, Telegram), the environment values are dummies",
+      "command": "deno test --allow-env tests"
     }
   }
 }

@@ -12,7 +12,7 @@ System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev")
 System_Ext(dogApi, "Dog CEO", "dog.ceo/api")
 System_Ext(deepseekApi, "DeepSeek API", "api.deepseek.com")
 
-Deployment_Node(workstation, "Рабочая станция разработчика", "Windows") {
+Deployment_Node(workstation, "Рабочая станция разработчика", "Windows / macOS / Linux") {
     Container(devScript, "scripts/dev.ts", "deno task dev:start", "Идемпотентный запуск: туннель → PUBLIC_URL в supabase/functions/.env → стек → регистрация webhook при смене адреса")
     Container(tunnel, "HTTPS-туннель CloudPub", "clo (CloudPub), deno task dev:tunnel", "Публичный HTTPS-адрес локального API: Telegram доставляет webhook только по HTTPS")
     Deployment_Node(localStack, "Локальный стек Supabase", "deno task dev:up (npx supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,supavisor); deno task dev:fn — hot reload", "Deno Edge Runtime (deno_version = 2), локальный API :54321") {

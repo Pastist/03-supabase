@@ -15,9 +15,10 @@ Useful commands (run from this `supabase/` folder):
 - `deno task dev:tunnel` / `dev:tunnel:ls` / `dev:tunnel:stop` — publish the local API through CloudPub (`clo`) and inspect the public URL;
 - `deno task dev:webhook` — register the webhook and the command menu (`set-webhook` function);
 - `deno task dev:fn` — serve functions with hot reload;
+- `deno task test` — run the tests from `tests/` (`Deno.test`; the network is stubbed and the environment values are dummies); the run also type-checks the code;
 - `npx supabase functions deploy telegram-webhook set-webhook health` — deploy the functions (`verify_jwt = false` is set in `config.toml`);
 - `supabase logs --remote --service functions --since 15m --output-format text` — console logs of the deployed functions (`--service function-edge` shows invocations);
-- `supabase secrets set --env-file supabase/functions/.env` — upload secrets to the linked project.
+- `supabase secrets set TELEGRAM_TOKEN=… WEBHOOK_SECRET=… WEATHER_API_KEY=… DEEPSEEK_API_KEY=… PUBLIC_URL=https://<project-ref>.supabase.co` — set the production secrets of the linked project (check them with `supabase secrets list`); `functions/.env` belongs to the development bot and is never uploaded to the hosted project.
 
 The deployed project answers its liveness probe at `https://<project-ref>.supabase.co/functions/v1/health` (`{"ok":true}`).
 

@@ -8,19 +8,24 @@ System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
 Container_Boundary(bot, "Общий код бота (Deno, supabase/src)") {
     Component(messageRouter, "messageRouter", "message-router.ts", "FR-1: /start → приветствие, прочее → ответ по умолчанию")
     Component(startUseCase, "startGreetingUseCase", "Use case", "FR-2: приветствие с именем из профиля")
-    Component(startPresenter, "startGreetingPresenter", "telegram-command-menu.ts", "Текст приветствия и примеры команд")
+    Component(startPresenter, "startGreetingPresenter", "telegram-command-menu.ts", "Текст приветствия, примеры команд и ответ «сервис недоступен»")
     Component(unrecognizedUseCase, "unrecognizedMessageUseCase", "Use case", "FR-4: подсказка доступных команд")
-    Component(unrecognizedPresenter, "unrecognizedMessagePresenter", "TypeScript-модуль", "Обязательная фраза и список команд")
-    Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage")
+    Component(unrecognizedPresenter, "unrecognizedMessagePresenter", "TypeScript-модуль", "Обязательная фраза, список команд и ответ «сервис недоступен»")
+    Component(apiClient, "telegramApiClient", "fetch, JSON", "sendMessage → true/false: доставлено ли сообщение")
 }
 
 Rel(messageRouter, startUseCase, "«/start» { firstName }")
 Rel(messageRouter, unrecognizedUseCase, "любой другой ввод { }")
-Rel(startUseCase, startPresenter, "greeting(firstName)")
-Rel(unrecognizedUseCase, unrecognizedPresenter, "hint()")
+Rel(startUseCase, startPresenter, "greeting(firstName) / unavailable()")
+Rel(unrecognizedUseCase, unrecognizedPresenter, "hint() / unavailable()")
 Rel(startUseCase, apiClient, "sendMessage(text)")
 Rel(unrecognizedUseCase, apiClient, "sendMessage(text)")
 Rel(apiClient, telegram, "HTTPS/JSON")
+
+note right of apiClient
+  sendMessage возвращает признак доставки: при false use case
+  пробует отправить «⚠️ Сервис сейчас недоступен, попробуй позже.» (FR-2, FR-4).
+end note
 
 note right of startPresenter
   Имя отсутствует → «👋 Привет!» без имени (FR-2.1).

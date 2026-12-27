@@ -80,11 +80,18 @@ const withTranslation = async (joke: Joke): Promise<TranslatedJoke> => {
   }
 };
 
+// NFR-1: a reply Telegram did not accept is retried once as the service-unavailable text.
+const send = async (chatId: number, text: string): Promise<void> => {
+  if (!(await telegramApiClient.sendMessage(chatId, text))) {
+    await telegramApiClient.sendMessage(chatId, getJokePresenter.unavailable());
+  }
+};
+
 export const getJokeUseCase = {
   // FR-2.5: extraWords counts the words after the first one; any extra word is a wrong format.
   async execute({ chatId, category, extraWords = 0 }: GetJokeParams): Promise<void> {
     if (extraWords > 0) {
-      await telegramApiClient.sendMessage(chatId, getJokePresenter.invalidRequest());
+      await send(chatId, getJokePresenter.invalidRequest());
       return;
     }
 
@@ -109,6 +116,6 @@ export const getJokeUseCase = {
       }
     }
 
-    await telegramApiClient.sendMessage(chatId, text);
+    await send(chatId, text);
   },
 };

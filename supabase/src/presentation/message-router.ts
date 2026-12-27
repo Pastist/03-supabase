@@ -81,7 +81,7 @@ export const messageRouter = {
 
         const text = typeof message.text === "string" ? message.text : "";
         const {command, args} = parseCommand(text);
-        const useCase = ROUTES.get(command) ?? unrecognizedMessageUseCase;
+        const useCase: CommandHandler = ROUTES.get(command) ?? unrecognizedMessageUseCase;
 
         await useCase.execute({
             chatId: message.chat.id,

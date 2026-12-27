@@ -34,7 +34,9 @@ interface TelegramApiResponse {
 export const telegramApiClient = {
     baseUrl: `https://api.telegram.org/bot${config.telegramToken}`,
 
-    async sendMessage(chatId: number | string, text: string): Promise<void> {
+    // Returns false when Telegram did not accept the message (HTTP error, API error in `ok`, timeout);
+    // errors are logged, not thrown, so the use case can pick the reply.
+    async sendMessage(chatId: number | string, text: string): Promise<boolean> {
         try {
             const response = await fetch(`${this.baseUrl}/sendMessage`, {
                 method: "POST",
@@ -43,11 +45,17 @@ export const telegramApiClient = {
                 signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
             });
 
-            if (!response.ok) {
-                console.error(`sendMessage failed: HTTP ${response.status}`);
+            const result = (await response.json().catch(() => null)) as TelegramApiResponse | null;
+            // Telegram can return HTTP 200 with an API-level error in `ok`.
+            if (!response.ok || result?.ok === false) {
+                console.error(`sendMessage failed: ${result?.description || `HTTP ${response.status}`}`);
+                return false;
             }
+
+            return true;
         } catch (error) {
             console.error("sendMessage failed:", (error as Error).message);
+            return false;
         }
     },
 

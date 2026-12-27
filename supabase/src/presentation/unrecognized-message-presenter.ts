@@ -9,4 +9,9 @@ export const unrecognizedMessagePresenter = {
       "/dog [порода] — фото собаки, например /dog корги",
     ].join("\n");
   },
+
+  // Telegram did not accept the message (FR-4, 01-currency-exchange.md)
+  unavailable(): string {
+    return "⚠️ Сервис сейчас недоступен, попробуй позже.";
+  },
 };

@@ -47,4 +47,9 @@ export const getJokePresenter = {
   jokesUnavailable(): string {
     return "⚠️ Сервис шуток сейчас недоступен, попробуй позже.";
   },
+
+  // Telegram did not accept the reply (FR-2, 03-joke.md): the same text as the other scenarios
+  unavailable(): string {
+    return "⚠️ Сервис сейчас недоступен, попробуй позже.";
+  },
 };

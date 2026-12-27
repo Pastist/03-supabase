@@ -21,7 +21,7 @@ Rel(jokeUseCase, jokeClient, "getJoke(category, searchWord)")
 Rel(jokeClient, jokeApi, "GET /joke/{категория}?safe-mode | ?safe-mode&contains=...", "HTTPS/JSON")
 Rel(jokeUseCase, translateClient, "translate(text), optional")
 Rel(translateClient, deepseekApi, "POST /chat/completions", "HTTPS/JSON")
-Rel(jokeUseCase, jokePresenter, "joke / noJokes / noJokesByWord / invalidRequest / jokesUnavailable")
+Rel(jokeUseCase, jokePresenter, "joke / noJokes / noJokesByWord / invalidRequest / jokesUnavailable / unavailable")
 Rel(jokeUseCase, apiClient, "sendMessage(text)")
 Rel(apiClient, telegram, "HTTPS/JSON")
 
@@ -31,6 +31,7 @@ note right of jokeUseCase
   нет шуток в теме → «Не нашёл шуток в категории «X»» + подсказка
   нет шуток по слову-теме → «Не нашёл шуток про «X»» + подсказка
   сбой JokeAPI → «Сервис шуток сейчас недоступен»
+  сбой доставки в Telegram → «Сервис сейчас недоступен»
   сбой перевода → шутка без перевода, без ошибки
 end note
 

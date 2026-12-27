@@ -33,7 +33,9 @@ Rel(webhookFn, deepseekApi, "Переводит шутку на русский (
 note right of edgeRuntime
   Деплой: supabase functions deploy telegram-webhook set-webhook health.
   В config.toml у всех трёх функций verify_jwt = false.
-  Секреты: supabase secrets set --env-file supabase/functions/.env.
+  Секреты: supabase secrets set KEY=value поштучно, проверка — supabase secrets list;
+  supabase/functions/.env — только dev-бот (dev-токен и адрес туннеля),
+  в hosted-проект этот файл не заливается.
   PUBLIC_URL = https://<project-ref>.supabase.co;
   адрес webhook = <PUBLIC_URL>/functions/v1/telegram-webhook.
   Liveness-проба: https://<project-ref>.supabase.co/functions/v1/health.
