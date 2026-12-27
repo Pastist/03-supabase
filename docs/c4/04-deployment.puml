@@ -26,13 +26,13 @@ Rel(webhookFn, telegram, "Отправляет ответы и фото", "HTTPS
 Rel(setWebhookFn, telegram, "setWebhook(), setMyCommands()", "HTTPS/JSON")
 Rel(webhookFn, cbr, "Запрашивает курсы валют", "HTTPS: GET /scripts/XML_daily.asp, XML")
 Rel(webhookFn, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json")
-Rel(webhookFn, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/<категория>?safe-mode")
-Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
-Rel(webhookFn, deepseekApi, "Переводит шутку на русский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
+Rel(webhookFn, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/<категория>?safe-mode (&contains=<слово>)")
+Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random | /breed/{breed}/images/random")
+Rel(webhookFn, deepseekApi, "Переводит шутку на русский и слово-тему на английский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
 
 note right of edgeRuntime
   Деплой: supabase functions deploy telegram-webhook set-webhook health.
-  В config.toml у всех трёх функций verify_jwt = false.
+  В config.toml у функций telegram-webhook, set-webhook и health verify_jwt = false.
   Секреты: supabase secrets set KEY=value поштучно, проверка — supabase secrets list;
   supabase/functions/.env — только dev-бот (dev-токен и адрес туннеля),
   в hosted-проект этот файл не заливается.

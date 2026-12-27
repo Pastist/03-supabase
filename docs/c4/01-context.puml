@@ -10,7 +10,7 @@ System_Ext(cbr, "Сервис курсов ЦБ РФ", "Официальные �
 System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода: api.weatherapi.com")
 System_Ext(jokeApi, "JokeAPI", "Шутки: v2.jokeapi.dev")
 System_Ext(dogApi, "Dog CEO", "Фото собак: dog.ceo/api")
-System_Ext(deepseekApi, "DeepSeek API", "Перевод шуток: api.deepseek.com")
+System_Ext(deepseekApi, "DeepSeek API", "Перевод шуток и слов-тем: api.deepseek.com")
 
 Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram-клиент")
 Rel(telegram, bot, "Доставляет обновления", "HTTPS/JSON webhook: POST /functions/v1/telegram-webhook")
@@ -19,7 +19,7 @@ Rel(bot, cbr, "Запрашивает официальные курсы валю
 Rel(bot, weatherApi, "Запрашивает текущую погоду по городу", "HTTPS/JSON: GET /v1/current.json")
 Rel(bot, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode (&contains=<слово>)")
 Rel(bot, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random | /breed/{breed}/images/random")
-Rel(bot, deepseekApi, "Опционально переводит шутку на русский, если задан ключ", "HTTPS/JSON: POST /chat/completions")
+Rel(bot, deepseekApi, "Опционально переводит шутку на русский и слово-тему на английский, если задан ключ", "HTTPS/JSON: POST /chat/completions")
 
 note right of bot
   Пользовательские сценарии

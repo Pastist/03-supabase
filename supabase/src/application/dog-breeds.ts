@@ -153,12 +153,13 @@ const BREEDS: DogBreedEntry[] = [
   ["african/wild", "Африканская дикая собака", []],
 ];
 
+// FR-2.4: case, hyphens and punctuation do not matter; `/` is kept for a Latin sub-breed (terrier/yorkshire)
 const normalizeBreedName = (text: unknown): string =>
   String(text ?? "")
     .toLowerCase()
     .replace(/ё/g, "е")
     .replace(/[-–—]/g, " ")
-    .replace(/[.,!?]/g, "")
+    .replace(/[^\p{L}\p{N}\s/]/gu, "")
     .replace(/\s+/g, " ")
     .trim();
 

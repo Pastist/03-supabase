@@ -16,7 +16,7 @@ Container_Boundary(bot, "Общий код бота (Deno, supabase/src)") {
 
 Rel(messageRouter, weatherUseCase, "«/weather» { city }")
 Rel(weatherUseCase, weatherApiClient, "getCurrentWeather(city)")
-Rel(weatherApiClient, weatherApi, "GET /v1/current.json?q=<город>&lang=ru", "HTTPS/JSON")
+Rel(weatherApiClient, weatherApi, "GET /v1/current.json?q=<город>&aqi=no&lang=ru", "HTTPS/JSON")
 Rel(weatherUseCase, weatherPresenter, "weather / cityMissing / cityNotFound / quotaExceeded / weatherUnavailable")
 Rel(weatherUseCase, apiClient, "sendMessage(text)")
 Rel(apiClient, telegram, "HTTPS/JSON")

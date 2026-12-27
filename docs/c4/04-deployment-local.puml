@@ -33,13 +33,13 @@ Rel(webhookFn, cbr, "Запрашивает курсы валют", "HTTPS: GET 
 Rel(webhookFn, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json")
 Rel(webhookFn, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/<категория>?safe-mode")
 Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random")
-Rel(webhookFn, deepseekApi, "Переводит шутку на русский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
+Rel(webhookFn, deepseekApi, "Переводит шутку на русский и слово-тему на английский (если задан ключ)", "HTTPS/JSON: POST /chat/completions")
 
 note right of localStack
   Запуск: deno task dev:start (scripts/dev.ts, идемпотентно): переиспользует туннель CloudPub,
   обновляет PUBLIC_URL в supabase/functions/.env, поднимает стек и регистрирует webhook.
   Отдельные шаги (из каталога supabase/): dev:up — стек, dev:tunnel — CloudPub,
-  dev:webhook — POST http://127.0.0.1:54321/functions/v1/set-webhook, dev:fn — hot reload.
+  dev:webhook — http://127.0.0.1:54321/functions/v1/set-webhook, dev:fn — hot reload.
   Настройки и секреты — в локальном supabase/functions/.env (не коммитится):
   TELEGRAM_TOKEN, WEBHOOK_SECRET, WEATHER_API_KEY, PUBLIC_URL, DEEPSEEK_API_KEY.
   PUBLIC_URL = публичный адрес туннеля.

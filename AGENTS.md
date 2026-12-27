@@ -79,6 +79,7 @@ Do not introduce dependency inversion, interfaces, dependency injection or separ
 - The tests make no network calls: `globalThis.fetch` is replaced by a stub that answers the CBR XML and records the text sent to `sendMessage`. `tests/test-env.ts` sets dummy environment values and is imported first, because `config.ts` checks them on import.
 - A new scenario (or a new command in `message-router.ts`) comes with a test that pins the reply text copied from the spec (`docs/specs/*.md`), including the error replies.
 - `deno task test` type-checks the code as well: run it before a deploy, because `deno lint` alone does not check types.
+- The same `deno lint`, `deno check` and `deno task test` run in CI on ubuntu, macos and windows (`.github/workflows/ci.yml`).
 
 ## Dependency exception
 

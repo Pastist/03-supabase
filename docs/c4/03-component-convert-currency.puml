@@ -37,7 +37,7 @@ end note
 
 note right of messageRouter
   Вызывается из edge function telegram-webhook (03-component.puml).
-  Разбор аргументов /convert — parsePayload в message-router.ts;
+  Разбор аргументов /convert — parsePayload в message-router.ts.
 end note
 
 SHOW_LEGEND()

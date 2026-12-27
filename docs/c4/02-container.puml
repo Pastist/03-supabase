@@ -10,7 +10,7 @@ System_Ext(cbr, "Сервис курсов ЦБ РФ", "Официальные �
 System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода: api.weatherapi.com")
 System_Ext(jokeApi, "JokeAPI", "Шутки: v2.jokeapi.dev")
 System_Ext(dogApi, "Dog CEO", "Фото собак: dog.ceo/api")
-System_Ext(deepseekApi, "DeepSeek API", "Перевод шуток: api.deepseek.com")
+System_Ext(deepseekApi, "DeepSeek API", "Перевод шуток и слов-тем: api.deepseek.com")
 
 System_Boundary(supabase, "Supabase проект — Edge Functions (Deno)") {
     Container(webhookFn, "telegram-webhook", "Supabase Edge Function, TypeScript, withSupabase", "POST /functions/v1/telegram-webhook: проверяет секретный токен, маршрутизирует команды, отправляет ответы, шутит и присылает фото собак")
@@ -27,7 +27,7 @@ Rel(webhookFn, cbr, "Запрашивает курсы валют", "HTTPS: GET 
 Rel(webhookFn, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json")
 Rel(webhookFn, jokeApi, "Запрашивает шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode (&contains=<слово>)")
 Rel(webhookFn, dogApi, "Запрашивает фото собаки", "HTTPS/JSON: GET /breeds/image/random | /breed/{breed}/images/random")
-Rel(webhookFn, deepseekApi, "Опционально переводит шутку на русский, если задан ключ", "HTTPS/JSON: POST /chat/completions")
+Rel(webhookFn, deepseekApi, "Опционально переводит шутку на русский и слово-тему на английский, если задан ключ", "HTTPS/JSON: POST /chat/completions")
 Rel(webhookFn, lib, "Сценарии, presenter'ы, адаптеры", "импорт модулей")
 Rel(setWebhookFn, lib, "telegramApiClient, telegramCommandMenu, config", "импорт модулей")
 
@@ -42,7 +42,7 @@ end note
 note right of setWebhookFn
   Вызывается один раз после деплоя, повторный вызов безопасен.
   Адрес webhook: <PUBLIC_URL>/functions/v1/telegram-webhook.
-  В config.toml у всех трёх функций verify_jwt = false.
+  В config.toml у функций telegram-webhook, set-webhook и health verify_jwt = false.
 end note
 
 note right of healthFn

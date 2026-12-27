@@ -34,7 +34,7 @@ Container_Boundary(bot, "supabase/src — общий код (Deno)") {
         Component(cbrClient, "cbrApiClient", "fetch, разбор XML", "XML_daily.asp: курсы, номинал, дата; кросс-курс через RUB")
         Component(jokeClient, "jokeApiClient", "fetch, JSON", "Случайная шутка из JokeAPI в safe-mode; код 106 — нет шуток")
         Component(dogClient, "dogApiClient", "fetch, JSON", "Случайное фото собаки или фото породы из Dog CEO")
-        Component(translateClient, "deepseekApiClient", "fetch, JSON", "Переводит шутку на русский через DeepSeek")
+        Component(translateClient, "deepseekApiClient", "fetch, JSON", "Переводит шутку на русский и слово-тему на английский через DeepSeek")
     }
 
     Component(config, "config", "config.ts", "TELEGRAM_TOKEN, WEBHOOK_SECRET, WEATHER_API_KEY, PUBLIC_URL; DEEPSEEK_API_KEY — опционально")
